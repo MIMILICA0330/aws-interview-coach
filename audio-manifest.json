@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-08-23T13:15:31.750Z",
+  "generatedAt": "2026-08-23T13:41:52.755Z",
   "entries": {
     "intro-question-female": {
       "input": "Tell me about yourself and your professional background.",
@@ -5247,6 +5247,314 @@
     },
     "interviewer-cross-functional-priorities-answerJa-male": {
       "input": "ありがとうございます。質問があります。物流チームが、技術者、設備、セキュリティなどの他チームと連携する際、優先順位が競合した場合には、どのように意思決定や調整をされていますか。私自身、これまでのプロジェクトで、安全性、正確性、スピード、継続的改善のバランスを、複数チームと取りながら進めてきたためです。",
+      "language": "ja",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "policy-question-female": {
+      "input": "What do you value most when deciding whether to move forward on a task or improvement?",
+      "language": "en",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "policy-question-sentence-0-female": {
+      "input": "What do you value most when deciding whether to move forward on a task or improvement?",
+      "language": "en",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "policy-question-male": {
+      "input": "What do you value most when deciding whether to move forward on a task or improvement?",
+      "language": "en",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "policy-question-sentence-0-male": {
+      "input": "What do you value most when deciding whether to move forward on a task or improvement?",
+      "language": "en",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "policy-answer-female": {
+      "input": "Even when the information available feels incomplete, I place a strong emphasis on deciding to move forward with a task or improvement first. If I wait until enough information has come in to judge the odds of success clearly, we lose the speed that matters most. That only works, though, if I stay alert—constantly picking up on signals inside and outside the company and running scenarios in my head so I'm ready to act.",
+      "language": "en",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "policy-answer-sentence-0-female": {
+      "input": "Even when the information available feels incomplete, I place a strong emphasis on deciding to move forward with a task or improvement first.",
+      "language": "en",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "policy-answer-sentence-1-female": {
+      "input": "If I wait until enough information has come in to judge the odds of success clearly, we lose the speed that matters most.",
+      "language": "en",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "policy-answer-sentence-2-female": {
+      "input": "That only works, though, if I stay alert—constantly picking up on signals inside and outside the company and running scenarios in my head so I'm ready to act.",
+      "language": "en",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "policy-answer-male": {
+      "input": "Even when the information available feels incomplete, I place a strong emphasis on deciding to move forward with a task or improvement first. If I wait until enough information has come in to judge the odds of success clearly, we lose the speed that matters most. That only works, though, if I stay alert—constantly picking up on signals inside and outside the company and running scenarios in my head so I'm ready to act.",
+      "language": "en",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "policy-answer-sentence-0-male": {
+      "input": "Even when the information available feels incomplete, I place a strong emphasis on deciding to move forward with a task or improvement first.",
+      "language": "en",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "policy-answer-sentence-1-male": {
+      "input": "If I wait until enough information has come in to judge the odds of success clearly, we lose the speed that matters most.",
+      "language": "en",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "policy-answer-sentence-2-male": {
+      "input": "That only works, though, if I stay alert—constantly picking up on signals inside and outside the company and running scenarios in my head so I'm ready to act.",
+      "language": "en",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "policy-questionJa-female": {
+      "input": "仕事を進める上で、大切にしている考え方や姿勢を教えてください。",
+      "language": "ja",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "policy-questionJa-male": {
+      "input": "仕事を進める上で、大切にしている考え方や姿勢を教えてください。",
+      "language": "ja",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "policy-answerJa-female": {
+      "input": "不十分な情報しかないように思えても、その業務や改善を進行させるかどうか、まずは「やる」と言うことを決めることを強く意識しています。情報が出揃って確率が高いか低いか推定しやすくなってからでは、スピード感が鈍るからです。ただし、そのためには常にアンテナを張り、社内外の情報や状況を察知し自身の中では常にシミュレーションをするように心がけています。",
+      "language": "ja",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "policy-answerJa-male": {
+      "input": "不十分な情報しかないように思えても、その業務や改善を進行させるかどうか、まずは「やる」と言うことを決めることを強く意識しています。情報が出揃って確率が高いか低いか推定しやすくなってからでは、スピード感が鈍るからです。ただし、そのためには常にアンテナを張り、社内外の情報や状況を察知し自身の中では常にシミュレーションをするように心がけています。",
+      "language": "ja",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "strength-question-female": {
+      "input": "What would you say is your greatest strength?",
+      "language": "en",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "strength-question-sentence-0-female": {
+      "input": "What would you say is your greatest strength?",
+      "language": "en",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "strength-question-male": {
+      "input": "What would you say is your greatest strength?",
+      "language": "en",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "strength-question-sentence-0-male": {
+      "input": "What would you say is your greatest strength?",
+      "language": "en",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "strength-answer-female": {
+      "input": "I'm good at accurately understanding how a process actually works on the ground, and then simplifying and streamlining it. I also naturally think in terms of putting that process into words and turning it into rules or code, and I follow through on actually building it.",
+      "language": "en",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "strength-answer-sentence-0-female": {
+      "input": "I'm good at accurately understanding how a process actually works on the ground, and then simplifying and streamlining it.",
+      "language": "en",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "strength-answer-sentence-1-female": {
+      "input": "I also naturally think in terms of putting that process into words and turning it into rules or code, and I follow through on actually building it.",
+      "language": "en",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "strength-answer-male": {
+      "input": "I'm good at accurately understanding how a process actually works on the ground, and then simplifying and streamlining it. I also naturally think in terms of putting that process into words and turning it into rules or code, and I follow through on actually building it.",
+      "language": "en",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "strength-answer-sentence-0-male": {
+      "input": "I'm good at accurately understanding how a process actually works on the ground, and then simplifying and streamlining it.",
+      "language": "en",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "strength-answer-sentence-1-male": {
+      "input": "I also naturally think in terms of putting that process into words and turning it into rules or code, and I follow through on actually building it.",
+      "language": "en",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "strength-questionJa-female": {
+      "input": "あなたの強みは何ですか。",
+      "language": "ja",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "strength-questionJa-male": {
+      "input": "あなたの強みは何ですか。",
+      "language": "ja",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "strength-answerJa-female": {
+      "input": "現場の業務フローを正確に把握して、効率化、単純化することが得意です。また、そのフローを言語化して、ルール化、コード化する思考を常にもっていて実行することも得意です。",
+      "language": "ja",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "strength-answerJa-male": {
+      "input": "現場の業務フローを正確に把握して、効率化、単純化することが得意です。また、そのフローを言語化して、ルール化、コード化する思考を常にもっていて実行することも得意です。",
+      "language": "ja",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "weakness-question-female": {
+      "input": "What do you consider your biggest weakness?",
+      "language": "en",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "weakness-question-sentence-0-female": {
+      "input": "What do you consider your biggest weakness?",
+      "language": "en",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "weakness-question-male": {
+      "input": "What do you consider your biggest weakness?",
+      "language": "en",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "weakness-question-sentence-0-male": {
+      "input": "What do you consider your biggest weakness?",
+      "language": "en",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "weakness-answer-female": {
+      "input": "People talk about thinking globally and acting locally, but I sometimes lean too far toward what's realistic and end up setting goals that are only just within reach. I remind myself that results far beyond the target rarely come from that mindset, so I make a conscious effort to imagine things from a higher, broader perspective.",
+      "language": "en",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "weakness-answer-sentence-0-female": {
+      "input": "People talk about thinking globally and acting locally, but I sometimes lean too far toward what's realistic and end up setting goals that are only just within reach.",
+      "language": "en",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "weakness-answer-sentence-1-female": {
+      "input": "I remind myself that results far beyond the target rarely come from that mindset, so I make a conscious effort to imagine things from a higher, broader perspective.",
+      "language": "en",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "weakness-answer-male": {
+      "input": "People talk about thinking globally and acting locally, but I sometimes lean too far toward what's realistic and end up setting goals that are only just within reach. I remind myself that results far beyond the target rarely come from that mindset, so I make a conscious effort to imagine things from a higher, broader perspective.",
+      "language": "en",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "weakness-answer-sentence-0-male": {
+      "input": "People talk about thinking globally and acting locally, but I sometimes lean too far toward what's realistic and end up setting goals that are only just within reach.",
+      "language": "en",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "weakness-answer-sentence-1-male": {
+      "input": "I remind myself that results far beyond the target rarely come from that mindset, so I make a conscious effort to imagine things from a higher, broader perspective.",
+      "language": "en",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "weakness-questionJa-female": {
+      "input": "あなたの弱みは何ですか。",
+      "language": "ja",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "weakness-questionJa-male": {
+      "input": "あなたの弱みは何ですか。",
+      "language": "ja",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "weakness-answerJa-female": {
+      "input": "Think globally, Act locallyと言いますが、どうしても現実目線が強くなりすぎ、手の届くギリギリの範囲でしか目標設定しない時が時折あります。目標を大幅に超えるような成果はなかなか生まれにくいという点を肝に銘じて、できるだけ上の方からの視点で物事を想像すると言う事は意識しております。",
+      "language": "ja",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "weakness-answerJa-male": {
+      "input": "Think globally, Act locallyと言いますが、どうしても現実目線が強くなりすぎ、手の届くギリギリの範囲でしか目標設定しない時が時折あります。目標を大幅に超えるような成果はなかなか生まれにくいという点を肝に銘じて、できるだけ上の方からの視点で物事を想像すると言う事は意識しております。",
       "language": "ja",
       "speaker": "male",
       "provider": "gemini",

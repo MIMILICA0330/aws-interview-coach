@@ -230,12 +230,57 @@
     }
   ];
 
+  const selfAssessmentCards = [
+    {
+      id: "policy",
+      title: "仕事において大切にしていること",
+      category: "先方からの質問",
+      lp: "Bias for Action",
+      question: "What do you value most when deciding whether to move forward on a task or improvement?",
+      questionJa: "仕事を進める上で、大切にしている考え方や姿勢を教えてください。",
+      situation: "情報が十分にそろっていないと感じる場面でも、着手するかどうかの判断を迫られることがあります。",
+      task: "スピード感を落とさずに、不確実な状況でも前に進める姿勢を伝える必要があります。",
+      action: "確率が読みやすくなるまで待つのではなく、まず「やる」と決めることを徹底しています。ただし、その分だけ常にアンテナを張り、社内外の情報や状況を察知し、自分の中で常にシミュレーションを重ねるようにしています。",
+      result: "情報が出そろうのを待つよりも早く動き出せるため、改善のスピードが落ちません。",
+      answer: "Even when the information available feels incomplete, I place a strong emphasis on deciding to move forward with a task or improvement first. If I wait until enough information has come in to judge the odds of success clearly, we lose the speed that matters most. That only works, though, if I stay alert—constantly picking up on signals inside and outside the company and running scenarios in my head so I'm ready to act.",
+      answerJa: "不十分な情報しかないように思えても、その業務や改善を進行させるかどうか、まずは「やる」と言うことを決めることを強く意識しています。情報が出揃って確率が高いか低いか推定しやすくなってからでは、スピード感が鈍るからです。ただし、そのためには常にアンテナを張り、社内外の情報や状況を察知し自身の中では常にシミュレーションをするように心がけています。"
+    },
+    {
+      id: "strength",
+      title: "自身の強み",
+      category: "先方からの質問",
+      lp: "Invent and Simplify · Dive Deep",
+      question: "What would you say is your greatest strength?",
+      questionJa: "あなたの強みは何ですか。",
+      situation: "現場では、業務フローが複雑化・属人化していくことがよくあります。",
+      task: "そうした業務を整理し、誰もが使える形に落とし込む力が求められます。",
+      action: "現場の業務フローを正確に把握した上で、効率化・単純化することを得意としています。さらに、そのフローを言語化し、ルール化・コード化する思考を常に持ち、実際に手を動かして実行することも得意です。",
+      result: "属人化していた業務が、再現性のある仕組みに変わります。",
+      answer: "I'm good at accurately understanding how a process actually works on the ground, and then simplifying and streamlining it. I also naturally think in terms of putting that process into words and turning it into rules or code, and I follow through on actually building it.",
+      answerJa: "現場の業務フローを正確に把握して、効率化、単純化することが得意です。また、そのフローを言語化して、ルール化、コード化する思考を常にもっていて実行することも得意です。"
+    },
+    {
+      id: "weakness",
+      title: "自身の弱み",
+      category: "先方からの質問",
+      lp: "Think Big",
+      question: "What do you consider your biggest weakness?",
+      questionJa: "あなたの弱みは何ですか。",
+      situation: "「Think globally, Act locally」と言われますが、現実的な実行力を重視するあまりバランスが崩れていることに気づく場面があります。",
+      task: "目標設定が手堅くなりすぎないよう、視座を上げて考える必要があります。",
+      action: "どうしても現実目線が強くなりすぎ、手の届くギリギリの範囲でしか目標設定しない時が時折あります。目標を大幅に超えるような成果はなかなか生まれにくいという点を肝に銘じ、できるだけ上の方からの視点で物事を想像するよう意識しています。",
+      result: "自覚した上で視座を上げる訓練を重ねることで、実行力と大きな目標設定の両立を目指しています。",
+      answer: "People talk about thinking globally and acting locally, but I sometimes lean too far toward what's realistic and end up setting goals that are only just within reach. I remind myself that results far beyond the target rarely come from that mindset, so I make a conscious effort to imagine things from a higher, broader perspective.",
+      answerJa: "Think globally, Act locallyと言いますが、どうしても現実目線が強くなりすぎ、手の届くギリギリの範囲でしか目標設定しない時が時折あります。目標を大幅に超えるような成果はなかなか生まれにくいという点を肝に銘じて、できるだけ上の方からの視点で物事を想像すると言う事は意識しております。"
+    }
+  ];
+
   const removedSuccessIds = new Set(["samsonite-sales", "china-jv", "viva-heart-drop-ship"]);
   window.DEFAULT_CARDS = window.DEFAULT_CARDS
     .filter((card) => !removedSuccessIds.has(card.id))
     .map((card) => ({ ...card, ...(expandedAnswers[card.id] || {}) }));
   const knownIds = new Set(window.DEFAULT_CARDS.map((card) => card.id));
-  [...newSuccessCards, ...newFailureCards, ...interviewerQuestionCards].forEach((card) => {
+  [...newSuccessCards, ...newFailureCards, ...interviewerQuestionCards, ...selfAssessmentCards].forEach((card) => {
     if (!knownIds.has(card.id)) window.DEFAULT_CARDS.push(card);
   });
 
@@ -267,7 +312,10 @@
     "interviewer-current-challenges": "こちらからの質問",
     "interviewer-operational-metrics": "こちらからの質問",
     "interviewer-improvement-process": "こちらからの質問",
-    "interviewer-cross-functional-priorities": "こちらからの質問"
+    "interviewer-cross-functional-priorities": "こちらからの質問",
+    policy: "先方からの質問",
+    strength: "先方からの質問",
+    weakness: "先方からの質問"
   };
 
   window.DEFAULT_CARDS.forEach((card) => {
