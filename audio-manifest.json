@@ -5251,13 +5251,6 @@
       "speaker": "male",
       "provider": "gemini",
       "geminiVoice": "Achird"
-    },
-    "__gemini_smoke_test__-female": {
-      "input": "This is a test.",
-      "language": "en",
-      "speaker": "female",
-      "provider": "gemini",
-      "geminiVoice": "Achernar"
     }
   }
 }
