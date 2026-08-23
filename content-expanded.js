@@ -242,7 +242,7 @@
       task: "スピード感を落とさずに、不確実な状況でも前に進める姿勢を伝える必要があります。",
       action: "確率が読みやすくなるまで待つのではなく、まず「やる」と決めることを徹底しています。ただし、その分だけ常にアンテナを張り、社内外の情報や状況を察知し、自分の中で常にシミュレーションを重ねるようにしています。",
       result: "情報が出そろうのを待つよりも早く動き出せるため、改善のスピードが落ちません。",
-      answer: "Even when the information available feels incomplete, I place a strong emphasis on deciding to move forward with a task or improvement first. If I wait until enough information has come in to judge the odds of success clearly, we lose the speed that matters most. That only works, though, if I stay alert—constantly picking up on signals inside and outside the company and running scenarios in my head so I'm ready to act.",
+      answer: "Even when I don't have complete information, I still believe in deciding to move forward with a task or improvement first. If I wait until I have enough information to know my chances of success, I lose the speed that matters most. But this only works if I stay alert—always noticing what's happening inside and outside the company, and thinking through different scenarios in my head so I'm ready to act.",
       answerJa: "不十分な情報しかないように思えても、その業務や改善を進行させるかどうか、まずは「やる」と言うことを決めることを強く意識しています。情報が出揃って確率が高いか低いか推定しやすくなってからでは、スピード感が鈍るからです。ただし、そのためには常にアンテナを張り、社内外の情報や状況を察知し自身の中では常にシミュレーションをするように心がけています。"
     },
     {
@@ -256,7 +256,7 @@
       task: "そうした業務を整理し、誰もが使える形に落とし込む力が求められます。",
       action: "現場の業務フローを正確に把握した上で、効率化・単純化することを得意としています。さらに、そのフローを言語化し、ルール化・コード化する思考を常に持ち、実際に手を動かして実行することも得意です。",
       result: "属人化していた業務が、再現性のある仕組みに変わります。",
-      answer: "I'm good at accurately understanding how a process actually works on the ground, and then simplifying and streamlining it. I also naturally think in terms of putting that process into words and turning it into rules or code, and I follow through on actually building it.",
+      answer: "I'm good at understanding how a process really works in practice, and then making it simpler and more efficient. I also like to put that process into words and turn it into rules or code—and I follow through and build it myself.",
       answerJa: "現場の業務フローを正確に把握して、効率化、単純化することが得意です。また、そのフローを言語化して、ルール化、コード化する思考を常にもっていて実行することも得意です。"
     },
     {
@@ -270,7 +270,7 @@
       task: "目標設定が手堅くなりすぎないよう、視座を上げて考える必要があります。",
       action: "どうしても現実目線が強くなりすぎ、手の届くギリギリの範囲でしか目標設定しない時が時折あります。目標を大幅に超えるような成果はなかなか生まれにくいという点を肝に銘じ、できるだけ上の方からの視点で物事を想像するよう意識しています。",
       result: "自覚した上で視座を上げる訓練を重ねることで、実行力と大きな目標設定の両立を目指しています。",
-      answer: "People talk about thinking globally and acting locally, but I sometimes lean too far toward what's realistic and end up setting goals that are only just within reach. I remind myself that results far beyond the target rarely come from that mindset, so I make a conscious effort to imagine things from a higher, broader perspective.",
+      answer: "People say to think globally and act locally, but I sometimes focus too much on being realistic, and end up setting goals I know I can just barely reach. I remind myself that this mindset rarely leads to results far beyond the target, so I try to look at things from a bigger, higher-level view.",
       answerJa: "Think globally, Act locallyと言いますが、どうしても現実目線が強くなりすぎ、手の届くギリギリの範囲でしか目標設定しない時が時折あります。目標を大幅に超えるような成果はなかなか生まれにくいという点を肝に銘じて、できるだけ上の方からの視点で物事を想像すると言う事は意識しております。"
     }
   ];
