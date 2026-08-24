@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-08-24T12:19:26.069Z",
+  "generatedAt": "2026-08-24T12:53:11.885Z",
   "entries": {
     "intro-question-female": {
       "input": "Tell me about yourself and your professional background.",
@@ -5490,42 +5490,42 @@
       "provider": "gemini",
       "geminiVoice": "Achird"
     },
-    "weakness-answer-v2-female": {
-      "input": "People say to think globally and act locally, but I sometimes focus too much on being realistic, and end up setting goals I know I can just barely reach. I remind myself that this mindset rarely leads to results far beyond the target, so I try to look at things from a bigger, higher-level view.",
+    "weakness-answer-v3-female": {
+      "input": "People say to think globally and act locally, but I sometimes focus too much on being realistic, and end up setting goals I can barely reach. I remind myself that this mindset rarely leads to results far beyond the target, so I try to look at things from a bigger, higher-level view.",
       "language": "en",
       "speaker": "female",
       "provider": "gemini",
       "geminiVoice": "Achernar"
     },
-    "weakness-answer-sentence-0-v2-female": {
-      "input": "People say to think globally and act locally, but I sometimes focus too much on being realistic, and end up setting goals I know I can just barely reach.",
+    "weakness-answer-sentence-0-v3-female": {
+      "input": "People say to think globally and act locally, but I sometimes focus too much on being realistic, and end up setting goals I can barely reach.",
       "language": "en",
       "speaker": "female",
       "provider": "gemini",
       "geminiVoice": "Achernar"
     },
-    "weakness-answer-sentence-1-v2-female": {
+    "weakness-answer-sentence-1-v3-female": {
       "input": "I remind myself that this mindset rarely leads to results far beyond the target, so I try to look at things from a bigger, higher-level view.",
       "language": "en",
       "speaker": "female",
       "provider": "gemini",
       "geminiVoice": "Achernar"
     },
-    "weakness-answer-v2-male": {
-      "input": "People say to think globally and act locally, but I sometimes focus too much on being realistic, and end up setting goals I know I can just barely reach. I remind myself that this mindset rarely leads to results far beyond the target, so I try to look at things from a bigger, higher-level view.",
+    "weakness-answer-v3-male": {
+      "input": "People say to think globally and act locally, but I sometimes focus too much on being realistic, and end up setting goals I can barely reach. I remind myself that this mindset rarely leads to results far beyond the target, so I try to look at things from a bigger, higher-level view.",
       "language": "en",
       "speaker": "male",
       "provider": "gemini",
       "geminiVoice": "Achird"
     },
-    "weakness-answer-sentence-0-v2-male": {
-      "input": "People say to think globally and act locally, but I sometimes focus too much on being realistic, and end up setting goals I know I can just barely reach.",
+    "weakness-answer-sentence-0-v3-male": {
+      "input": "People say to think globally and act locally, but I sometimes focus too much on being realistic, and end up setting goals I can barely reach.",
       "language": "en",
       "speaker": "male",
       "provider": "gemini",
       "geminiVoice": "Achird"
     },
-    "weakness-answer-sentence-1-v2-male": {
+    "weakness-answer-sentence-1-v3-male": {
       "input": "I remind myself that this mindset rarely leads to results far beyond the target, so I try to look at things from a bigger, higher-level view.",
       "language": "en",
       "speaker": "male",
@@ -5546,14 +5546,14 @@
       "provider": "gemini",
       "geminiVoice": "Achird"
     },
-    "weakness-answerJa-v2-female": {
+    "weakness-answerJa-v3-female": {
       "input": "Think globally, Act locallyと言いますが、どうしても現実目線が強くなりすぎ、手の届くギリギリの範囲でしか目標設定しない時が時折あります。目標を大幅に超えるような成果はなかなか生まれにくいという点を肝に銘じて、できるだけ上の方からの視点で物事を想像すると言う事は意識しております。",
       "language": "ja",
       "speaker": "female",
       "provider": "gemini",
       "geminiVoice": "Achernar"
     },
-    "weakness-answerJa-v2-male": {
+    "weakness-answerJa-v3-male": {
       "input": "Think globally, Act locallyと言いますが、どうしても現実目線が強くなりすぎ、手の届くギリギリの範囲でしか目標設定しない時が時折あります。目標を大幅に超えるような成果はなかなか生まれにくいという点を肝に銘じて、できるだけ上の方からの視点で物事を想像すると言う事は意識しております。",
       "language": "ja",
       "speaker": "male",

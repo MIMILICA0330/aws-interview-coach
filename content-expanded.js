@@ -270,7 +270,7 @@
       task: "目標設定が手堅くなりすぎないよう、視座を上げて考える必要があります。",
       action: "どうしても現実目線が強くなりすぎ、手の届くギリギリの範囲でしか目標設定しない時が時折あります。目標を大幅に超えるような成果はなかなか生まれにくいという点を肝に銘じ、できるだけ上の方からの視点で物事を想像するよう意識しています。",
       result: "自覚した上で視座を上げる訓練を重ねることで、実行力と大きな目標設定の両立を目指しています。",
-      answer: "People say to think globally and act locally, but I sometimes focus too much on being realistic, and end up setting goals I know I can just barely reach. I remind myself that this mindset rarely leads to results far beyond the target, so I try to look at things from a bigger, higher-level view.",
+      answer: "People say to think globally and act locally, but I sometimes focus too much on being realistic, and end up setting goals I can barely reach. I remind myself that this mindset rarely leads to results far beyond the target, so I try to look at things from a bigger, higher-level view.",
       answerJa: "Think globally, Act locallyと言いますが、どうしても現実目線が強くなりすぎ、手の届くギリギリの範囲でしか目標設定しない時が時折あります。目標を大幅に超えるような成果はなかなか生まれにくいという点を肝に銘じて、できるだけ上の方からの視点で物事を想像すると言う事は意識しております。"
     }
   ];
