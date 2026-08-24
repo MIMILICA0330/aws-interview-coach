@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-08-24T11:54:36.433Z",
+  "generatedAt": "2026-08-24T12:19:26.069Z",
   "entries": {
     "intro-question-female": {
       "input": "Tell me about yourself and your professional background.",
@@ -730,182 +730,182 @@
       "provider": "gemini",
       "geminiVoice": "Achird"
     },
-    "jl-license-answer-v13-female": {
-      "input": "Around 2016, I was responsible for J.LINDEBERG in Japan. The global assortment did not fully meet local needs: bags and caddie bags were limited, Scandinavian apparel sizing was too long for many Japanese customers, and winter golf wear was scarce.\nI proposed a Japan-developed licensed range, but I had to overcome two barriers: approval from the Stockholm team and internal concern that a local license might weaken the imported brand. I traveled to Stockholm with data on the assortment gaps, design proposals, material samples, and a sales plan. I showed that the plan would not reduce the global purchase volume and would create royalty income for the brand. Because English was not my strength, I prepared the presentation and anticipated questions in advance.\nAfter securing approval, I acted as the designer at the start and built a practical production network with a trading company and two key factories. To protect brand quality, I sourced original components such as YKK logo zippers, German-logo buttons, and original labels directly. I used the sales plan to earn the partners’ commitment.\nThe licensed range generated annual retail sales of about 40 million yen in the first year, 70 million yen in the second year, and 110 million yen in the third year. In the third year, I transferred development to the internal design team so the business could continue to scale.",
+    "jl-license-answer-v14-female": {
+      "input": "Around 2016, I was responsible for J.LINDEBERG in Japan. The global assortment did not fully meet local needs: bags and caddie bags were limited, Scandinavian apparel sizing was too long for many Japanese customers, and winter golf wear was scarce.\nI proposed a Japan-developed licensed range, but I had to overcome two barriers: approval from the Stockholm team and internal concern that a local license might weaken the imported brand. I traveled to Stockholm with data on the assortment gaps, design proposals, material samples, and a sales plan. I showed that the plan would not reduce the global purchase volume and would create royalty income for the brand. Because English was not my strength, I prepared the presentation and anticipated questions in advance.\nAfter securing approval, I acted as the designer at the start and built a practical production network with a trading company and two key factories. To protect brand quality, I sourced original components such as YKK logo zippers, German-logo buttons, and original labels directly. I used the sales plan to earn the partners’ commitment.\nThe licensed range generated annual retail sales of about 78 million yen in the first year, 89 million yen in the second year, and 117 million yen in the third year, a 150% increase from the first year. In the third year, I transferred development to the internal design team so the business could continue to scale.",
       "language": "en",
       "speaker": "female",
       "provider": "gemini",
       "geminiVoice": "Achernar"
     },
-    "jl-license-answer-sentence-0-v13-female": {
+    "jl-license-answer-sentence-0-v14-female": {
       "input": "Around 2016, I was responsible for J.",
       "language": "en",
       "speaker": "female",
       "provider": "gemini",
       "geminiVoice": "Achernar"
     },
-    "jl-license-answer-sentence-1-v13-female": {
+    "jl-license-answer-sentence-1-v14-female": {
       "input": "LINDEBERG in Japan.",
       "language": "en",
       "speaker": "female",
       "provider": "gemini",
       "geminiVoice": "Achernar"
     },
-    "jl-license-answer-sentence-2-v13-female": {
+    "jl-license-answer-sentence-2-v14-female": {
       "input": "The global assortment did not fully meet local needs: bags and caddie bags were limited, Scandinavian apparel sizing was too long for many Japanese customers, and winter golf wear was scarce.",
       "language": "en",
       "speaker": "female",
       "provider": "gemini",
       "geminiVoice": "Achernar"
     },
-    "jl-license-answer-sentence-3-v13-female": {
+    "jl-license-answer-sentence-3-v14-female": {
       "input": "I proposed a Japan-developed licensed range, but I had to overcome two barriers: approval from the Stockholm team and internal concern that a local license might weaken the imported brand.",
       "language": "en",
       "speaker": "female",
       "provider": "gemini",
       "geminiVoice": "Achernar"
     },
-    "jl-license-answer-sentence-4-v13-female": {
+    "jl-license-answer-sentence-4-v14-female": {
       "input": "I traveled to Stockholm with data on the assortment gaps, design proposals, material samples, and a sales plan.",
       "language": "en",
       "speaker": "female",
       "provider": "gemini",
       "geminiVoice": "Achernar"
     },
-    "jl-license-answer-sentence-5-v13-female": {
+    "jl-license-answer-sentence-5-v14-female": {
       "input": "I showed that the plan would not reduce the global purchase volume and would create royalty income for the brand.",
       "language": "en",
       "speaker": "female",
       "provider": "gemini",
       "geminiVoice": "Achernar"
     },
-    "jl-license-answer-sentence-6-v13-female": {
+    "jl-license-answer-sentence-6-v14-female": {
       "input": "Because English was not my strength, I prepared the presentation and anticipated questions in advance.",
       "language": "en",
       "speaker": "female",
       "provider": "gemini",
       "geminiVoice": "Achernar"
     },
-    "jl-license-answer-sentence-7-v13-female": {
+    "jl-license-answer-sentence-7-v14-female": {
       "input": "After securing approval, I acted as the designer at the start and built a practical production network with a trading company and two key factories.",
       "language": "en",
       "speaker": "female",
       "provider": "gemini",
       "geminiVoice": "Achernar"
     },
-    "jl-license-answer-sentence-8-v13-female": {
+    "jl-license-answer-sentence-8-v14-female": {
       "input": "To protect brand quality, I sourced original components such as YKK logo zippers, German-logo buttons, and original labels directly.",
       "language": "en",
       "speaker": "female",
       "provider": "gemini",
       "geminiVoice": "Achernar"
     },
-    "jl-license-answer-sentence-9-v13-female": {
+    "jl-license-answer-sentence-9-v14-female": {
       "input": "I used the sales plan to earn the partners’ commitment.",
       "language": "en",
       "speaker": "female",
       "provider": "gemini",
       "geminiVoice": "Achernar"
     },
-    "jl-license-answer-sentence-10-v13-female": {
-      "input": "The licensed range generated annual retail sales of about 40 million yen in the first year, 70 million yen in the second year, and 110 million yen in the third year.",
+    "jl-license-answer-sentence-10-v14-female": {
+      "input": "The licensed range generated annual retail sales of about 78 million yen in the first year, 89 million yen in the second year, and 117 million yen in the third year, a 150% increase from the first year.",
       "language": "en",
       "speaker": "female",
       "provider": "gemini",
       "geminiVoice": "Achernar"
     },
-    "jl-license-answer-sentence-11-v13-female": {
+    "jl-license-answer-sentence-11-v14-female": {
       "input": "In the third year, I transferred development to the internal design team so the business could continue to scale.",
       "language": "en",
       "speaker": "female",
       "provider": "gemini",
       "geminiVoice": "Achernar"
     },
-    "jl-license-answer-v13-male": {
-      "input": "Around 2016, I was responsible for J.LINDEBERG in Japan. The global assortment did not fully meet local needs: bags and caddie bags were limited, Scandinavian apparel sizing was too long for many Japanese customers, and winter golf wear was scarce.\nI proposed a Japan-developed licensed range, but I had to overcome two barriers: approval from the Stockholm team and internal concern that a local license might weaken the imported brand. I traveled to Stockholm with data on the assortment gaps, design proposals, material samples, and a sales plan. I showed that the plan would not reduce the global purchase volume and would create royalty income for the brand. Because English was not my strength, I prepared the presentation and anticipated questions in advance.\nAfter securing approval, I acted as the designer at the start and built a practical production network with a trading company and two key factories. To protect brand quality, I sourced original components such as YKK logo zippers, German-logo buttons, and original labels directly. I used the sales plan to earn the partners’ commitment.\nThe licensed range generated annual retail sales of about 40 million yen in the first year, 70 million yen in the second year, and 110 million yen in the third year. In the third year, I transferred development to the internal design team so the business could continue to scale.",
+    "jl-license-answer-v14-male": {
+      "input": "Around 2016, I was responsible for J.LINDEBERG in Japan. The global assortment did not fully meet local needs: bags and caddie bags were limited, Scandinavian apparel sizing was too long for many Japanese customers, and winter golf wear was scarce.\nI proposed a Japan-developed licensed range, but I had to overcome two barriers: approval from the Stockholm team and internal concern that a local license might weaken the imported brand. I traveled to Stockholm with data on the assortment gaps, design proposals, material samples, and a sales plan. I showed that the plan would not reduce the global purchase volume and would create royalty income for the brand. Because English was not my strength, I prepared the presentation and anticipated questions in advance.\nAfter securing approval, I acted as the designer at the start and built a practical production network with a trading company and two key factories. To protect brand quality, I sourced original components such as YKK logo zippers, German-logo buttons, and original labels directly. I used the sales plan to earn the partners’ commitment.\nThe licensed range generated annual retail sales of about 78 million yen in the first year, 89 million yen in the second year, and 117 million yen in the third year, a 150% increase from the first year. In the third year, I transferred development to the internal design team so the business could continue to scale.",
       "language": "en",
       "speaker": "male",
       "provider": "gemini",
       "geminiVoice": "Achird"
     },
-    "jl-license-answer-sentence-0-v13-male": {
+    "jl-license-answer-sentence-0-v14-male": {
       "input": "Around 2016, I was responsible for J.",
       "language": "en",
       "speaker": "male",
       "provider": "gemini",
       "geminiVoice": "Achird"
     },
-    "jl-license-answer-sentence-1-v13-male": {
+    "jl-license-answer-sentence-1-v14-male": {
       "input": "LINDEBERG in Japan.",
       "language": "en",
       "speaker": "male",
       "provider": "gemini",
       "geminiVoice": "Achird"
     },
-    "jl-license-answer-sentence-2-v13-male": {
+    "jl-license-answer-sentence-2-v14-male": {
       "input": "The global assortment did not fully meet local needs: bags and caddie bags were limited, Scandinavian apparel sizing was too long for many Japanese customers, and winter golf wear was scarce.",
       "language": "en",
       "speaker": "male",
       "provider": "gemini",
       "geminiVoice": "Achird"
     },
-    "jl-license-answer-sentence-3-v13-male": {
+    "jl-license-answer-sentence-3-v14-male": {
       "input": "I proposed a Japan-developed licensed range, but I had to overcome two barriers: approval from the Stockholm team and internal concern that a local license might weaken the imported brand.",
       "language": "en",
       "speaker": "male",
       "provider": "gemini",
       "geminiVoice": "Achird"
     },
-    "jl-license-answer-sentence-4-v13-male": {
+    "jl-license-answer-sentence-4-v14-male": {
       "input": "I traveled to Stockholm with data on the assortment gaps, design proposals, material samples, and a sales plan.",
       "language": "en",
       "speaker": "male",
       "provider": "gemini",
       "geminiVoice": "Achird"
     },
-    "jl-license-answer-sentence-5-v13-male": {
+    "jl-license-answer-sentence-5-v14-male": {
       "input": "I showed that the plan would not reduce the global purchase volume and would create royalty income for the brand.",
       "language": "en",
       "speaker": "male",
       "provider": "gemini",
       "geminiVoice": "Achird"
     },
-    "jl-license-answer-sentence-6-v13-male": {
+    "jl-license-answer-sentence-6-v14-male": {
       "input": "Because English was not my strength, I prepared the presentation and anticipated questions in advance.",
       "language": "en",
       "speaker": "male",
       "provider": "gemini",
       "geminiVoice": "Achird"
     },
-    "jl-license-answer-sentence-7-v13-male": {
+    "jl-license-answer-sentence-7-v14-male": {
       "input": "After securing approval, I acted as the designer at the start and built a practical production network with a trading company and two key factories.",
       "language": "en",
       "speaker": "male",
       "provider": "gemini",
       "geminiVoice": "Achird"
     },
-    "jl-license-answer-sentence-8-v13-male": {
+    "jl-license-answer-sentence-8-v14-male": {
       "input": "To protect brand quality, I sourced original components such as YKK logo zippers, German-logo buttons, and original labels directly.",
       "language": "en",
       "speaker": "male",
       "provider": "gemini",
       "geminiVoice": "Achird"
     },
-    "jl-license-answer-sentence-9-v13-male": {
+    "jl-license-answer-sentence-9-v14-male": {
       "input": "I used the sales plan to earn the partners’ commitment.",
       "language": "en",
       "speaker": "male",
       "provider": "gemini",
       "geminiVoice": "Achird"
     },
-    "jl-license-answer-sentence-10-v13-male": {
-      "input": "The licensed range generated annual retail sales of about 40 million yen in the first year, 70 million yen in the second year, and 110 million yen in the third year.",
+    "jl-license-answer-sentence-10-v14-male": {
+      "input": "The licensed range generated annual retail sales of about 78 million yen in the first year, 89 million yen in the second year, and 117 million yen in the third year, a 150% increase from the first year.",
       "language": "en",
       "speaker": "male",
       "provider": "gemini",
       "geminiVoice": "Achird"
     },
-    "jl-license-answer-sentence-11-v13-male": {
+    "jl-license-answer-sentence-11-v14-male": {
       "input": "In the third year, I transferred development to the internal design team so the business could continue to scale.",
       "language": "en",
       "speaker": "male",
@@ -926,15 +926,15 @@
       "provider": "gemini",
       "geminiVoice": "Achird"
     },
-    "jl-license-answerJa-v13-female": {
-      "input": "2016年頃、J.LINDEBERGの日本におけるブランド責任者として、本国の商品構成と日本市場のニーズのずれに対応しました。本国にはバッグやキャディーバッグが少なく、北欧サイズのウェアは日本人に長く、冬物ゴルフウェアも十分ではありませんでした。\n私は日本向けライセンス商品の立ち上げを提案しましたが、本国ストックホルムの承認と、国内ライセンスが輸入ブランドの価値を下げるのではないかという社内懸念を解消する必要がありました。ストックホルムで商品構成の空白、デザイン案、素材サンプル、売上計画を説明し、買付額を減らさず本国にもロイヤリティ収入が入ることを示しました。英語が得意ではなかったため、資料と想定問答を事前に準備しました。\n承認後は、当初自らデザインを担い、商社と主要2工場を巻き込みました。品質を守るため、YKKのロゴ入りファスナー、ドイツ製のロゴ入りボタン、オリジナルラベルを直接手配しました。\n年間上代売上は初年度4,000万円、2年目7,000万円、3年目1億1,000万円へ拡大し、3年目には社内デザインチームへ開発を移管しました。",
+    "jl-license-answerJa-v14-female": {
+      "input": "2016年頃、J.LINDEBERGの日本におけるブランド責任者として、本国の商品構成と日本市場のニーズのずれに対応しました。本国にはバッグやキャディーバッグが少なく、北欧サイズのウェアは日本人に長く、冬物ゴルフウェアも十分ではありませんでした。\n私は日本向けライセンス商品の立ち上げを提案しましたが、本国ストックホルムの承認と、国内ライセンスが輸入ブランドの価値を下げるのではないかという社内懸念を解消する必要がありました。ストックホルムで商品構成の空白、デザイン案、素材サンプル、売上計画を説明し、買付額を減らさず本国にもロイヤリティ収入が入ることを示しました。英語が得意ではなかったため、資料と想定問答を事前に準備しました。\n承認後は、当初自らデザインを担い、商社と主要2工場を巻き込みました。品質を守るため、YKKのロゴ入りファスナー、ドイツ製のロゴ入りボタン、オリジナルラベルを直接手配しました。\n年間上代売上は初年度7,800万円、2年目8,900万円、3年目1億1,700万円（150%）へ拡大し、3年目には社内デザインチームへ開発を移管しました。",
       "language": "ja",
       "speaker": "female",
       "provider": "gemini",
       "geminiVoice": "Achernar"
     },
-    "jl-license-answerJa-v13-male": {
-      "input": "2016年頃、J.LINDEBERGの日本におけるブランド責任者として、本国の商品構成と日本市場のニーズのずれに対応しました。本国にはバッグやキャディーバッグが少なく、北欧サイズのウェアは日本人に長く、冬物ゴルフウェアも十分ではありませんでした。\n私は日本向けライセンス商品の立ち上げを提案しましたが、本国ストックホルムの承認と、国内ライセンスが輸入ブランドの価値を下げるのではないかという社内懸念を解消する必要がありました。ストックホルムで商品構成の空白、デザイン案、素材サンプル、売上計画を説明し、買付額を減らさず本国にもロイヤリティ収入が入ることを示しました。英語が得意ではなかったため、資料と想定問答を事前に準備しました。\n承認後は、当初自らデザインを担い、商社と主要2工場を巻き込みました。品質を守るため、YKKのロゴ入りファスナー、ドイツ製のロゴ入りボタン、オリジナルラベルを直接手配しました。\n年間上代売上は初年度4,000万円、2年目7,000万円、3年目1億1,000万円へ拡大し、3年目には社内デザインチームへ開発を移管しました。",
+    "jl-license-answerJa-v14-male": {
+      "input": "2016年頃、J.LINDEBERGの日本におけるブランド責任者として、本国の商品構成と日本市場のニーズのずれに対応しました。本国にはバッグやキャディーバッグが少なく、北欧サイズのウェアは日本人に長く、冬物ゴルフウェアも十分ではありませんでした。\n私は日本向けライセンス商品の立ち上げを提案しましたが、本国ストックホルムの承認と、国内ライセンスが輸入ブランドの価値を下げるのではないかという社内懸念を解消する必要がありました。ストックホルムで商品構成の空白、デザイン案、素材サンプル、売上計画を説明し、買付額を減らさず本国にもロイヤリティ収入が入ることを示しました。英語が得意ではなかったため、資料と想定問答を事前に準備しました。\n承認後は、当初自らデザインを担い、商社と主要2工場を巻き込みました。品質を守るため、YKKのロゴ入りファスナー、ドイツ製のロゴ入りボタン、オリジナルラベルを直接手配しました。\n年間上代売上は初年度7,800万円、2年目8,900万円、3年目1億1,700万円（150%）へ拡大し、3年目には社内デザインチームへ開発を移管しました。",
       "language": "ja",
       "speaker": "male",
       "provider": "gemini",

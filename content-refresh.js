@@ -64,16 +64,16 @@ The lead time fell from about one and a half months to roughly two weeks, and th
       situation: "2016年頃、J.LINDEBERGの本国商品には、日本市場で必要なバッグ、キャディーバッグ、冬物、適切なサイズ感が不足していました。",
       task: "本国の承認と社内の懸念を乗り越え、人員を増やさずに日本向けライセンス商品を立ち上げる必要がありました。",
       action: "ストックホルムで市場の空白と本国へのロイヤリティ収入を説明し、英語資料と想定問答を準備。自らデザインを担い、商社・2工場・部材調達先を巻き込みました。",
-      result: "年間上代売上は初年度4,000万円、2年目7,000万円、3年目1億1,000万円へ拡大し、3年目には社内デザインチームへ開発を移管しました。",
+      result: "年間上代売上は初年度7,800万円、2年目8,900万円、3年目1億1,700万円（150%）へ拡大し、3年目には社内デザインチームへ開発を移管しました。",
       answer: `Around 2016, I was responsible for J.LINDEBERG in Japan. The global assortment did not fully meet local needs: bags and caddie bags were limited, Scandinavian apparel sizing was too long for many Japanese customers, and winter golf wear was scarce.
 I proposed a Japan-developed licensed range, but I had to overcome two barriers: approval from the Stockholm team and internal concern that a local license might weaken the imported brand. I traveled to Stockholm with data on the assortment gaps, design proposals, material samples, and a sales plan. I showed that the plan would not reduce the global purchase volume and would create royalty income for the brand. Because English was not my strength, I prepared the presentation and anticipated questions in advance.
 After securing approval, I acted as the designer at the start and built a practical production network with a trading company and two key factories. To protect brand quality, I sourced original components such as YKK logo zippers, German-logo buttons, and original labels directly. I used the sales plan to earn the partners’ commitment.
-The licensed range generated annual retail sales of about 40 million yen in the first year, 70 million yen in the second year, and 110 million yen in the third year. In the third year, I transferred development to the internal design team so the business could continue to scale.`,
-      keyPhrases: ["I had to overcome two barriers", "would not reduce the global purchase volume and would create royalty income for the brand", "I prepared the presentation and anticipated questions in advance", "To protect brand quality, I sourced original components", "about 40 million yen in the first year, 70 million yen in the second year, and 110 million yen in the third year", "I transferred development to the internal design team so the business could continue to scale"],
+The licensed range generated annual retail sales of about 78 million yen in the first year, 89 million yen in the second year, and 117 million yen in the third year, a 150% increase from the first year. In the third year, I transferred development to the internal design team so the business could continue to scale.`,
+      keyPhrases: ["I had to overcome two barriers", "would not reduce the global purchase volume and would create royalty income for the brand", "I prepared the presentation and anticipated questions in advance", "To protect brand quality, I sourced original components", "about 78 million yen in the first year, 89 million yen in the second year, and 117 million yen in the third year, a 150% increase from the first year", "I transferred development to the internal design team so the business could continue to scale"],
       answerJa: `2016年頃、J.LINDEBERGの日本におけるブランド責任者として、本国の商品構成と日本市場のニーズのずれに対応しました。本国にはバッグやキャディーバッグが少なく、北欧サイズのウェアは日本人に長く、冬物ゴルフウェアも十分ではありませんでした。
 私は日本向けライセンス商品の立ち上げを提案しましたが、本国ストックホルムの承認と、国内ライセンスが輸入ブランドの価値を下げるのではないかという社内懸念を解消する必要がありました。ストックホルムで商品構成の空白、デザイン案、素材サンプル、売上計画を説明し、買付額を減らさず本国にもロイヤリティ収入が入ることを示しました。英語が得意ではなかったため、資料と想定問答を事前に準備しました。
 承認後は、当初自らデザインを担い、商社と主要2工場を巻き込みました。品質を守るため、YKKのロゴ入りファスナー、ドイツ製のロゴ入りボタン、オリジナルラベルを直接手配しました。
-年間上代売上は初年度4,000万円、2年目7,000万円、3年目1億1,000万円へ拡大し、3年目には社内デザインチームへ開発を移管しました。`
+年間上代売上は初年度7,800万円、2年目8,900万円、3年目1億1,700万円（150%）へ拡大し、3年目には社内デザインチームへ開発を移管しました。`
     },
     "jl-direct-import": {
       title: "J.LINDEBERGを直接輸入へ切り替え",
