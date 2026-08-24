@@ -242,7 +242,7 @@
       task: "スピード感を落とさずに、不確実な状況でも前に進める姿勢を伝える必要があります。",
       action: "確率が読みやすくなるまで待つのではなく、まず「やる」と決めることを徹底しています。ただし、その分だけ常にアンテナを張り、社内外の情報や状況を察知し、自分の中で常にシミュレーションを重ねるようにしています。",
       result: "情報が出そろうのを待つよりも早く動き出せるため、改善のスピードが落ちません。",
-      answer: "Even when I don't have complete information, I still believe in deciding to move forward with a task or improvement first. If I wait until I have enough information to know my chances of success, I lose the speed that matters most. But this only works if I stay alert—always noticing what's happening inside and outside the company, and thinking through different scenarios in my head so I'm ready to act.",
+      answer: "Even when I don't have complete information, I make it a point to commit to moving forward with a task or improvement first. This is because the opportunity cost and risks of inaction are far greater. At the same time, this decision needs to be made while balancing potential gains against potential losses.",
       answerJa: "不十分な情報しかないように思えても、その業務や改善を進行させるかどうか、まずは「やる」と言うことを決めることを強く意識しています。情報が出揃って確率が高いか低いか推定しやすくなってからでは、スピード感が鈍るからです。ただし、そのためには常にアンテナを張り、社内外の情報や状況を察知し自身の中では常にシミュレーションをするように心がけています。"
     },
     {

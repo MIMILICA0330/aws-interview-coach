@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-08-24T12:53:11.885Z",
+  "generatedAt": "2026-08-24T13:04:09.198Z",
   "entries": {
     "intro-question-female": {
       "input": "Tell me about yourself and your professional background.",
@@ -5280,57 +5280,57 @@
       "provider": "gemini",
       "geminiVoice": "Achird"
     },
-    "policy-answer-v2-female": {
-      "input": "Even when I don't have complete information, I still believe in deciding to move forward with a task or improvement first. If I wait until I have enough information to know my chances of success, I lose the speed that matters most. But this only works if I stay alert—always noticing what's happening inside and outside the company, and thinking through different scenarios in my head so I'm ready to act.",
+    "policy-answer-v3-female": {
+      "input": "Even when I don't have complete information, I make it a point to commit to moving forward with a task or improvement first. This is because the opportunity cost and risks of inaction are far greater. At the same time, this decision needs to be made while balancing potential gains against potential losses.",
       "language": "en",
       "speaker": "female",
       "provider": "gemini",
       "geminiVoice": "Achernar"
     },
-    "policy-answer-sentence-0-v2-female": {
-      "input": "Even when I don't have complete information, I still believe in deciding to move forward with a task or improvement first.",
+    "policy-answer-sentence-0-v3-female": {
+      "input": "Even when I don't have complete information, I make it a point to commit to moving forward with a task or improvement first.",
       "language": "en",
       "speaker": "female",
       "provider": "gemini",
       "geminiVoice": "Achernar"
     },
-    "policy-answer-sentence-1-v2-female": {
-      "input": "If I wait until I have enough information to know my chances of success, I lose the speed that matters most.",
+    "policy-answer-sentence-1-v3-female": {
+      "input": "This is because the opportunity cost and risks of inaction are far greater.",
       "language": "en",
       "speaker": "female",
       "provider": "gemini",
       "geminiVoice": "Achernar"
     },
-    "policy-answer-sentence-2-v2-female": {
-      "input": "But this only works if I stay alert—always noticing what's happening inside and outside the company, and thinking through different scenarios in my head so I'm ready to act.",
+    "policy-answer-sentence-2-v3-female": {
+      "input": "At the same time, this decision needs to be made while balancing potential gains against potential losses.",
       "language": "en",
       "speaker": "female",
       "provider": "gemini",
       "geminiVoice": "Achernar"
     },
-    "policy-answer-v2-male": {
-      "input": "Even when I don't have complete information, I still believe in deciding to move forward with a task or improvement first. If I wait until I have enough information to know my chances of success, I lose the speed that matters most. But this only works if I stay alert—always noticing what's happening inside and outside the company, and thinking through different scenarios in my head so I'm ready to act.",
+    "policy-answer-v3-male": {
+      "input": "Even when I don't have complete information, I make it a point to commit to moving forward with a task or improvement first. This is because the opportunity cost and risks of inaction are far greater. At the same time, this decision needs to be made while balancing potential gains against potential losses.",
       "language": "en",
       "speaker": "male",
       "provider": "gemini",
       "geminiVoice": "Achird"
     },
-    "policy-answer-sentence-0-v2-male": {
-      "input": "Even when I don't have complete information, I still believe in deciding to move forward with a task or improvement first.",
+    "policy-answer-sentence-0-v3-male": {
+      "input": "Even when I don't have complete information, I make it a point to commit to moving forward with a task or improvement first.",
       "language": "en",
       "speaker": "male",
       "provider": "gemini",
       "geminiVoice": "Achird"
     },
-    "policy-answer-sentence-1-v2-male": {
-      "input": "If I wait until I have enough information to know my chances of success, I lose the speed that matters most.",
+    "policy-answer-sentence-1-v3-male": {
+      "input": "This is because the opportunity cost and risks of inaction are far greater.",
       "language": "en",
       "speaker": "male",
       "provider": "gemini",
       "geminiVoice": "Achird"
     },
-    "policy-answer-sentence-2-v2-male": {
-      "input": "But this only works if I stay alert—always noticing what's happening inside and outside the company, and thinking through different scenarios in my head so I'm ready to act.",
+    "policy-answer-sentence-2-v3-male": {
+      "input": "At the same time, this decision needs to be made while balancing potential gains against potential losses.",
       "language": "en",
       "speaker": "male",
       "provider": "gemini",
@@ -5350,14 +5350,14 @@
       "provider": "gemini",
       "geminiVoice": "Achird"
     },
-    "policy-answerJa-v2-female": {
+    "policy-answerJa-v3-female": {
       "input": "不十分な情報しかないように思えても、その業務や改善を進行させるかどうか、まずは「やる」と言うことを決めることを強く意識しています。情報が出揃って確率が高いか低いか推定しやすくなってからでは、スピード感が鈍るからです。ただし、そのためには常にアンテナを張り、社内外の情報や状況を察知し自身の中では常にシミュレーションをするように心がけています。",
       "language": "ja",
       "speaker": "female",
       "provider": "gemini",
       "geminiVoice": "Achernar"
     },
-    "policy-answerJa-v2-male": {
+    "policy-answerJa-v3-male": {
       "input": "不十分な情報しかないように思えても、その業務や改善を進行させるかどうか、まずは「やる」と言うことを決めることを強く意識しています。情報が出揃って確率が高いか低いか推定しやすくなってからでは、スピード感が鈍るからです。ただし、そのためには常にアンテナを張り、社内外の情報や状況を察知し自身の中では常にシミュレーションをするように心がけています。",
       "language": "ja",
       "speaker": "male",
