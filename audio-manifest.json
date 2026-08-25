@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-08-24T13:04:09.198Z",
+  "generatedAt": "2026-08-25T04:44:37.429Z",
   "entries": {
     "intro-question-female": {
       "input": "Tell me about yourself and your professional background.",
@@ -5555,6 +5555,146 @@
     },
     "weakness-answerJa-v3-male": {
       "input": "Think globally, Act locallyと言いますが、どうしても現実目線が強くなりすぎ、手の届くギリギリの範囲でしか目標設定しない時が時折あります。目標を大幅に超えるような成果はなかなか生まれにくいという点を肝に銘じて、できるだけ上の方からの視点で物事を想像すると言う事は意識しております。",
+      "language": "ja",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "intro-2-question-female": {
+      "input": "Tell me about yourself and your professional background.",
+      "language": "en",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "intro-2-question-sentence-0-female": {
+      "input": "Tell me about yourself and your professional background.",
+      "language": "en",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "intro-2-question-male": {
+      "input": "Tell me about yourself and your professional background.",
+      "language": "en",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "intro-2-question-sentence-0-male": {
+      "input": "Tell me about yourself and your professional background.",
+      "language": "en",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "intro-2-answer-female": {
+      "input": "I have over 30 years of experience in retail operations, logistics, business planning, and process improvement.\nMore recently, I have led process improvement using RPA, Power Query, Python, and AI.\nI'm good at understanding how a process really works in practice, and then making it simpler and more efficient. I also like to put that process into words and turn it into rules or code—and I follow through and build it myself.\nI am interested in AWS because I want to apply my operational experience and continuous-improvement mindset to a mission-critical data center environment.",
+      "language": "en",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "intro-2-answer-sentence-0-female": {
+      "input": "I have over 30 years of experience in retail operations, logistics, business planning, and process improvement.",
+      "language": "en",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "intro-2-answer-sentence-1-female": {
+      "input": "More recently, I have led process improvement using RPA, Power Query, Python, and AI.",
+      "language": "en",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "intro-2-answer-sentence-2-female": {
+      "input": "I'm good at understanding how a process really works in practice, and then making it simpler and more efficient.",
+      "language": "en",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "intro-2-answer-sentence-3-female": {
+      "input": "I also like to put that process into words and turn it into rules or code—and I follow through and build it myself.",
+      "language": "en",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "intro-2-answer-sentence-4-female": {
+      "input": "I am interested in AWS because I want to apply my operational experience and continuous-improvement mindset to a mission-critical data center environment.",
+      "language": "en",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "intro-2-answer-male": {
+      "input": "I have over 30 years of experience in retail operations, logistics, business planning, and process improvement.\nMore recently, I have led process improvement using RPA, Power Query, Python, and AI.\nI'm good at understanding how a process really works in practice, and then making it simpler and more efficient. I also like to put that process into words and turn it into rules or code—and I follow through and build it myself.\nI am interested in AWS because I want to apply my operational experience and continuous-improvement mindset to a mission-critical data center environment.",
+      "language": "en",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "intro-2-answer-sentence-0-male": {
+      "input": "I have over 30 years of experience in retail operations, logistics, business planning, and process improvement.",
+      "language": "en",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "intro-2-answer-sentence-1-male": {
+      "input": "More recently, I have led process improvement using RPA, Power Query, Python, and AI.",
+      "language": "en",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "intro-2-answer-sentence-2-male": {
+      "input": "I'm good at understanding how a process really works in practice, and then making it simpler and more efficient.",
+      "language": "en",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "intro-2-answer-sentence-3-male": {
+      "input": "I also like to put that process into words and turn it into rules or code—and I follow through and build it myself.",
+      "language": "en",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "intro-2-answer-sentence-4-male": {
+      "input": "I am interested in AWS because I want to apply my operational experience and continuous-improvement mindset to a mission-critical data center environment.",
+      "language": "en",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "intro-2-questionJa-female": {
+      "input": "あなた自身と、これまでの職務経歴について教えてください。",
+      "language": "ja",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "intro-2-questionJa-male": {
+      "input": "あなた自身と、これまでの職務経歴について教えてください。",
+      "language": "ja",
+      "speaker": "male",
+      "provider": "gemini",
+      "geminiVoice": "Achird"
+    },
+    "intro-2-answerJa-female": {
+      "input": "私は小売オペレーション、物流、経営企画、業務改善で30年以上の経験があります。\n近年はRPA、Power Query、Python、AIを使った業務改善を主導しています。\n現場の業務フローを正確に把握して、効率化、単純化することが得意です。また、そのフローを言語化して、ルール化、コード化する思考を常にもっていて実行することも得意です。\nこれまでの現場運営と継続的改善の経験を、ミッションクリティカルなデータセンター環境で活かしたいと考え、AWSに関心を持っています。",
+      "language": "ja",
+      "speaker": "female",
+      "provider": "gemini",
+      "geminiVoice": "Achernar"
+    },
+    "intro-2-answerJa-male": {
+      "input": "私は小売オペレーション、物流、経営企画、業務改善で30年以上の経験があります。\n近年はRPA、Power Query、Python、AIを使った業務改善を主導しています。\n現場の業務フローを正確に把握して、効率化、単純化することが得意です。また、そのフローを言語化して、ルール化、コード化する思考を常にもっていて実行することも得意です。\nこれまでの現場運営と継続的改善の経験を、ミッションクリティカルなデータセンター環境で活かしたいと考え、AWSに関心を持っています。",
       "language": "ja",
       "speaker": "male",
       "provider": "gemini",

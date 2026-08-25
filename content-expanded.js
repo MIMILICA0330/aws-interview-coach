@@ -275,18 +275,36 @@
     }
   ];
 
+  const introCards = [
+    {
+      id: "intro-2",
+      title: "自己紹介２",
+      category: "先方からの質問",
+      lp: "Invent and Simplify · Learn and Be Curious",
+      question: "Tell me about yourself and your professional background.",
+      questionJa: "あなた自身と、これまでの職務経歴について教えてください。",
+      situation: "自己紹介の中で、業務改善力を強みとして具体的に伝えたい場面です。",
+      task: "30年以上の経験を簡潔に要約しつつ、現場改善の強みを自己紹介に織り込む必要があります。",
+      action: "小売・物流・経営企画・業務改善の経験、RPAやPower Query・Python・AIを使った改善実績、業務フローの単純化・仕組み化が得意な点を順に説明します。",
+      result: "経験と強みの両方を伝えたうえで、AWSのミッションクリティカルな環境で活かしたいという志望動機につなげます。",
+      answer: "I have over 30 years of experience in retail operations, logistics, business planning, and process improvement.\nMore recently, I have led process improvement using RPA, Power Query, Python, and AI.\nI'm good at understanding how a process really works in practice, and then making it simpler and more efficient. I also like to put that process into words and turn it into rules or code—and I follow through and build it myself.\nI am interested in AWS because I want to apply my operational experience and continuous-improvement mindset to a mission-critical data center environment.",
+      answerJa: "私は小売オペレーション、物流、経営企画、業務改善で30年以上の経験があります。\n近年はRPA、Power Query、Python、AIを使った業務改善を主導しています。\n現場の業務フローを正確に把握して、効率化、単純化することが得意です。また、そのフローを言語化して、ルール化、コード化する思考を常にもっていて実行することも得意です。\nこれまでの現場運営と継続的改善の経験を、ミッションクリティカルなデータセンター環境で活かしたいと考え、AWSに関心を持っています。"
+    }
+  ];
+
   const removedSuccessIds = new Set(["samsonite-sales", "china-jv", "viva-heart-drop-ship"]);
   window.DEFAULT_CARDS = window.DEFAULT_CARDS
     .filter((card) => !removedSuccessIds.has(card.id))
     .map((card) => ({ ...card, ...(expandedAnswers[card.id] || {}) }));
   const knownIds = new Set(window.DEFAULT_CARDS.map((card) => card.id));
-  [...newSuccessCards, ...newFailureCards, ...interviewerQuestionCards, ...selfAssessmentCards].forEach((card) => {
+  [...newSuccessCards, ...newFailureCards, ...interviewerQuestionCards, ...selfAssessmentCards, ...introCards].forEach((card) => {
     if (!knownIds.has(card.id)) window.DEFAULT_CARDS.push(card);
   });
 
   // 面接の目的別に、カードを一目で探せる5つのタグへ整理する。
   const categoryById = {
     intro: "先方からの質問",
+    "intro-2": "先方からの質問",
     "why-aws": "志望動機",
     "cost-rpa": "成功体験",
     "ec-master": "成功体験",
