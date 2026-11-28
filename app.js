@@ -5,6 +5,7 @@
   const PROGRESS_KEY = "aws-interview-coach-progress";
   const SPEECH_KEY = "aws-interview-coach-speech-settings";
   const FONT_SIZE_KEY = "aws-interview-coach-font-size";
+  const MARKS_KEY = "dc-english-card-marks"; // ★お気に入り・✓覚えた の記録（この端末に保存）
   const PRACTICE_SIZE = 5; // 「今日の練習」で出すカードの枚数
   const SPEED_OPTIONS = [
     { value: "0.65", label: "0.65x かなりゆっくり" },
@@ -17,6 +18,7 @@
   const toast = document.getElementById("toast");
   let currentScreen = "home-screen";
   let currentFilter = "All";
+  let currentStatus = "All";
   let selectedCardId = null;
   let practiceCards = [];
   let practiceIndex = 0;
@@ -42,8 +44,41 @@
     }
   };
 
-  const getCards = () => [...window.DEFAULT_CARDS, ...getCustomCards()];
-  const getCategories = () => [...new Set([...(window.CATEGORIES || []), ...getCards().map((card) => card.category).filter(Boolean)])];
+  const getCategories = () => [...new Set([...(window.CATEGORIES || []), ...[...window.DEFAULT_CARDS, ...getCustomCards()].map((card) => card.category).filter(Boolean)])];
+  // 連番は「カテゴリの順番-カテゴリ内の順番」（例：001-001）。並び順から自動で付くので、手で直す必要はありません。
+  const getCards = () => {
+    const categories = getCategories();
+    const counters = {};
+    const pad = (value) => String(value).padStart(3, "0");
+    return [...window.DEFAULT_CARDS, ...getCustomCards()].map((card) => {
+      counters[card.category] = (counters[card.category] || 0) + 1;
+      return { ...card, no: `${pad(categories.indexOf(card.category) + 1)}-${pad(counters[card.category])}` };
+    });
+  };
+  const readMarks = () => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(MARKS_KEY) || "{}");
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (_) {
+      return {};
+    }
+  };
+  const hasMark = (id, mark) => Boolean(readMarks()[id]?.[mark]);
+  const toggleMark = (id, mark) => {
+    const marks = readMarks();
+    const next = { ...(marks[id] || {}), [mark]: !marks[id]?.[mark] };
+    if (!next.fav && !next.done) delete marks[id];
+    else marks[id] = next;
+    localStorage.setItem(MARKS_KEY, JSON.stringify(marks));
+    return Boolean(next[mark]);
+  };
+  const STATUS_FILTERS = [
+    { value: "All", label: "すべて", test: () => true },
+    { value: "fav", label: "★ お気に入り", test: (card) => hasMark(card.id, "fav") },
+    { value: "todo", label: "未", test: (card) => !hasMark(card.id, "done") },
+    { value: "done", label: "✓ 覚えた", test: (card) => hasMark(card.id, "done") }
+  ];
+  const matchesStatus = (card, status) => (STATUS_FILTERS.find((item) => item.value === status) || STATUS_FILTERS[0]).test(card);
   const getCard = (id) => getCards().find((card) => card.id === id);
   const escapeHtml = (value = "") => String(value).replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));
   const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -234,7 +269,8 @@
 
   function renderStats() {
     const progress = readProgress();
-    document.getElementById("content-count").textContent = getCards().length;
+    const cards = getCards();
+    document.getElementById("content-count").textContent = `${cards.filter((card) => hasMark(card.id, "done")).length}/${cards.length}`;
     document.getElementById("session-count").textContent = progress.sessions;
     document.getElementById("streak-count").textContent = progress.streak;
   }
@@ -266,17 +302,46 @@
     if (select) select.innerHTML = getCategories().map((category) => `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`).join("");
   }
 
-  function renderLibrary(filter = "All") {
+  function renderStatusControls() {
+    const cards = getCards().filter((card) => currentFilter === "All" || card.category === currentFilter);
+    document.getElementById("status-row").innerHTML = STATUS_FILTERS.map((item) => `<button class="filter-chip${item.value === currentStatus ? " selected" : ""}" data-status="${item.value}" role="tab">${escapeHtml(item.label)} ${cards.filter(item.test).length}</button>`).join("");
+  }
+
+  function markBadgesMarkup(card) {
+    return `${hasMark(card.id, "fav") ? '<span class="tag mark-tag fav">★</span>' : ""}${hasMark(card.id, "done") ? '<span class="tag mark-tag done">✓ 覚えた</span>' : ""}`;
+  }
+
+  // 詳細画面と練習画面に出す「★お気に入り」「✓覚えた」ボタン
+  function markButtonsMarkup(card) {
+    return `<div class="mark-row"><button class="mark-button fav${hasMark(card.id, "fav") ? " on" : ""}" type="button" data-mark="fav" data-card-id="${escapeHtml(card.id)}" aria-pressed="${hasMark(card.id, "fav")}">★ お気に入り</button><button class="mark-button done${hasMark(card.id, "done") ? " on" : ""}" type="button" data-mark="done" data-card-id="${escapeHtml(card.id)}" aria-pressed="${hasMark(card.id, "done")}">✓ 覚えた</button></div>`;
+  }
+
+  function bindMarkButtons(container) {
+    container.querySelectorAll(".mark-button").forEach((button) => button.addEventListener("click", () => {
+      const on = toggleMark(button.dataset.cardId, button.dataset.mark);
+      button.classList.toggle("on", on);
+      button.setAttribute("aria-pressed", String(on));
+      renderStats();
+      showToast(button.dataset.mark === "fav" ? (on ? "お気に入りに追加しました" : "お気に入りから外しました") : (on ? "「覚えた」にしました" : "「未」に戻しました"));
+    }));
+  }
+
+  function renderLibrary(filter = currentFilter, status = currentStatus) {
     currentFilter = filter;
-    document.querySelectorAll(".filter-chip").forEach((chip) => chip.classList.toggle("selected", chip.dataset.filter === filter));
+    currentStatus = status;
+    document.querySelectorAll("#filter-row .filter-chip").forEach((chip) => chip.classList.toggle("selected", chip.dataset.filter === filter));
+    renderStatusControls();
     const list = document.getElementById("card-list");
     const empty = document.getElementById("library-empty");
-    const cards = getCards().filter((card) => filter === "All" || card.category === filter);
+    const cards = getCards().filter((card) => (filter === "All" || card.category === filter) && matchesStatus(card, status));
     list.innerHTML = cards.map((card) => {
       const hasAnswer = Boolean(card.answer);
-      return `<button class="library-card" data-card-id="${escapeHtml(card.id)}"><div class="card-meta"><span class="tag">${escapeHtml(card.category)}</span><span class="tag lp">相手：${escapeHtml(card.partner || "—")}</span></div><h3>${escapeHtml(card.title)}</h3><p>${escapeHtml(card.question)}</p><div class="card-footer"><span>${hasAnswer ? "返答例あり" : "返答例を追加できます"}</span><strong>練習する&nbsp;›</strong></div></button>`;
+      return `<button class="library-card" data-card-id="${escapeHtml(card.id)}"><div class="card-meta"><span class="tag">${escapeHtml(card.category)}</span><span class="tag lp">相手：${escapeHtml(card.partner || "—")}</span>${markBadgesMarkup(card)}</div><h3><span class="card-no">${card.no}</span>${escapeHtml(card.title)}</h3><p>${escapeHtml(card.question)}</p><div class="card-footer"><span>${hasAnswer ? "返答例あり" : "返答例を追加できます"}</span><strong>練習する&nbsp;›</strong></div></button>`;
     }).join("");
     empty.hidden = cards.length !== 0;
+    const hasAnyCard = getCards().length !== 0;
+    empty.querySelector("h3").textContent = hasAnyCard ? "当てはまるカードがありません" : "まだカードがありません";
+    empty.querySelector("p").textContent = hasAnyCard ? "上の絞り込みを変えてみてください。" : "「＋追加」から自分の会話カードを登録できます。";
     list.querySelectorAll("[data-card-id]").forEach((button) => button.addEventListener("click", () => {
       selectedCardId = button.dataset.cardId;
       navigate("detail-screen");
@@ -417,7 +482,8 @@
     document.getElementById("session-progress").textContent = `${practiceIndex + 1} / ${practiceCards.length}`;
     document.getElementById("progress-fill").style.width = `${((practiceIndex + 1) / practiceCards.length) * 100}%`;
     const practiceCard = document.getElementById("practice-card");
-    practiceCard.innerHTML = `<div class="question-label">${escapeHtml(card.category)} · 相手：${escapeHtml(card.partner || "—")}</div><h3 class="practice-question">${escapeHtml(card.question)}</h3>${speechBlockMarkup("practice-question", "相手のセリフを聞く", card.questionJa)}${card.answer ? `<div class="answer-box"><h3>返答例</h3>${keyPhraseLegendMarkup}<p>${highlightEnglish(card.answer, card.keyPhrases)}</p>${speechBlockMarkup("practice-answer", "返答例を聞く", card.answerJa)}</div>` : `<div class="answer-box"><h3>返答のヒント</h3>${notesMarkup(card) || "<p>自分の言葉で短く返してみましょう。</p>"}</div>`}`;
+    practiceCard.innerHTML = `<div class="question-label">${card.no} · ${escapeHtml(card.category)} · 相手：${escapeHtml(card.partner || "—")}</div><p class="practice-title">${escapeHtml(card.title)}</p><h3 class="practice-question">${escapeHtml(card.question)}</h3>${speechBlockMarkup("practice-question", "相手のセリフを聞く", card.questionJa)}${card.answer ? `<div class="answer-box"><h3>返答例</h3>${keyPhraseLegendMarkup}<p>${highlightEnglish(card.answer, card.keyPhrases)}</p>${speechBlockMarkup("practice-answer", "返答例を聞く", card.answerJa)}</div>` : `<div class="answer-box"><h3>返答のヒント</h3>${notesMarkup(card) || "<p>自分の言葉で短く返してみましょう。</p>"}</div>`}${markButtonsMarkup(card)}`;
+    bindMarkButtons(practiceCard);
     bindSpeechBlock(practiceCard.querySelector('[data-speech-block="practice-question"]'), card.question);
     bindSpeechBlock(practiceCard.querySelector('[data-speech-block="practice-answer"]'), card.answer);
     appendSavedAudio(practiceCard, card.id);
@@ -426,7 +492,11 @@
   function startPractice(mode) {
     const cards = getCards();
     if (!cards.length) return;
-    practiceCards = mode === "daily" ? [...cards].sort(() => Math.random() - 0.5).slice(0, Math.min(PRACTICE_SIZE, cards.length)) : cards;
+    // 「今日の練習」は、まだ「覚えた」にしていないカードから優先して選びます。
+    const shuffle = (list) => [...list].sort(() => Math.random() - 0.5);
+    const todo = shuffle(cards.filter((card) => !hasMark(card.id, "done")));
+    const done = shuffle(cards.filter((card) => hasMark(card.id, "done")));
+    practiceCards = mode === "daily" ? [...todo, ...done].slice(0, Math.min(PRACTICE_SIZE, cards.length)) : cards;
     practiceIndex = 0;
     renderPracticeCard();
     recordSession();
@@ -446,7 +516,8 @@
     const card = getCard(id);
     if (!card) return;
     const detailCard = document.getElementById("detail-card");
-    detailCard.innerHTML = `<div class="card-meta"><span class="tag">${escapeHtml(card.category)}</span><span class="tag lp">相手：${escapeHtml(card.partner || "—")}</span></div><h3>${escapeHtml(card.title)}</h3><div class="detail-section"><div class="section-label">相手のセリフ</div><p class="practice-question" style="font-size:19px;margin:0;color:var(--ink)">${escapeHtml(card.question)}</p>${speechBlockMarkup("detail-question", "相手のセリフを聞く", card.questionJa)}</div>${card.answer ? `<div class="detail-section"><div class="section-label">あなたの返答例</div>${keyPhraseLegendMarkup}<p>${highlightEnglish(card.answer, card.keyPhrases)}</p>${speechBlockMarkup("detail-answer", "返答例を聞く", card.answerJa)}</div>` : ""}${notesMarkup(card) ? `<div class="detail-section"><div class="section-label">場面とコツ</div>${notesMarkup(card)}</div>` : ""}${card.followUps?.length ? `<div class="detail-section"><div class="section-label">このあと続きそうなひとこと</div><ul class="followup-list">${card.followUps.map((line) => `<li>${escapeHtml(line)}</li>`).join("")}</ul></div>` : ""}<button class="primary-button" id="detail-record-button"><span class="button-icon">●</span>このカードで録音する</button>`;
+    detailCard.innerHTML = `<div class="card-meta"><span class="tag">${escapeHtml(card.category)}</span><span class="tag lp">相手：${escapeHtml(card.partner || "—")}</span></div><h3><span class="card-no">${card.no}</span>${escapeHtml(card.title)}</h3>${markButtonsMarkup(card)}<div class="detail-section"><div class="section-label">相手のセリフ</div><p class="practice-question" style="font-size:19px;margin:0;color:var(--ink)">${escapeHtml(card.question)}</p>${speechBlockMarkup("detail-question", "相手のセリフを聞く", card.questionJa)}</div>${card.answer ? `<div class="detail-section"><div class="section-label">あなたの返答例</div>${keyPhraseLegendMarkup}<p>${highlightEnglish(card.answer, card.keyPhrases)}</p>${speechBlockMarkup("detail-answer", "返答例を聞く", card.answerJa)}</div>` : ""}${notesMarkup(card) ? `<div class="detail-section"><div class="section-label">場面とコツ</div>${notesMarkup(card)}</div>` : ""}${card.followUps?.length ? `<div class="detail-section"><div class="section-label">このあと続きそうなひとこと</div><ul class="followup-list">${card.followUps.map((line) => `<li>${escapeHtml(line)}</li>`).join("")}</ul></div>` : ""}<button class="primary-button" id="detail-record-button"><span class="button-icon">●</span>このカードで録音する</button>`;
+    bindMarkButtons(detailCard);
     bindSpeechBlock(detailCard.querySelector('[data-speech-block="detail-question"]'), card.question);
     bindSpeechBlock(detailCard.querySelector('[data-speech-block="detail-answer"]'), card.answer);
     document.getElementById("detail-record-button").addEventListener("click", () => openRecorder(card.id));
@@ -596,6 +667,7 @@
     navigate(target.dataset.go, { filter: target.dataset.filter || undefined, mode: target.dataset.mode || undefined });
   });
   document.getElementById("filter-row").addEventListener("click", (event) => { const chip = event.target.closest("[data-filter]"); if (chip) renderLibrary(chip.dataset.filter); });
+  document.getElementById("status-row").addEventListener("click", (event) => { const chip = event.target.closest("[data-status]"); if (chip) renderLibrary(currentFilter, chip.dataset.status); });
   document.getElementById("skip-button").addEventListener("click", nextPracticeCard);
   document.getElementById("start-answer-button").addEventListener("click", () => openRecorder(practiceCards[practiceIndex]?.id));
   document.getElementById("editor-form").addEventListener("submit", saveFormCard);
