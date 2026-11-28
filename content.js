@@ -15,7 +15,7 @@
  *
  * 機密情報（施設名・社内システム名など）は入れず、一般的な用語だけにしています。
  */
-window.CATEGORIES = ["パーツ払い出し", "入荷・検品", "出荷・RMA", "在庫管理", "朝礼・引き継ぎ", "聞き返し・確認", "安全・セキュリティ"];
+window.CATEGORIES = ["パーツ払い出し", "入荷・検品", "出荷・RMA", "在庫管理", "朝礼・引き継ぎ", "聞き返し・確認", "安全・セキュリティ", "メトリクス改善"];
 
 window.DEFAULT_CARDS = [
   // ── パーツ払い出し ─────────────────────────────
@@ -562,5 +562,132 @@ window.DEFAULT_CARDS = [
     scene: "見回り中に異常を見つけ、リーダーに状況を聞かれた場面です。",
     tip: "「何を見つけたか」＋「すでに取った対応」の順で伝えます。facilities は建物・設備の担当部署です。",
     followUps: ["Good job. Keep people away from that area.（よくやりました。その場所に人が近づかないようにしてください）"]
+  },
+  // ── メトリクス改善（数字で状況を伝え、改善を進める）─────────────────
+  {
+    id: "metrics-weekly-report",
+    title: "週の数字を報告する",
+    category: "メトリクス改善",
+    partner: "リーダー",
+    question: "Can you walk us through this week's numbers?",
+    questionJa: "今週の数字を順番に説明してもらえますか？",
+    answer: "Sure. Inventory accuracy was 99.2 percent, up from 98.5 last week. On-time delivery stayed at 97 percent.",
+    answerJa: "はい。在庫精度は99.2%で、先週の98.5%から上がりました。納期遵守率は97%のままでした。",
+    keyPhrases: ["up from 98.5 last week", "stayed at 97 percent"],
+    scene: "週次のミーティングで、担当している指標（メトリクス）の報告を求められた場面です。",
+    tip: "「今の数字＋前との比べ」の順で言います。増えた＝up from、減った＝down from、変わらない＝stayed at です。",
+    followUps: ["What drove the improvement?（何が改善につながりましたか？）"]
+  },
+  {
+    id: "metrics-explain-drop",
+    title: "数字が悪くなった理由を聞かれた",
+    category: "メトリクス改善",
+    partner: "リーダー",
+    question: "Why did dock-to-stock time go up this week?",
+    questionJa: "今週、入荷から棚入れまでの時間が延びたのはなぜですか？",
+    answer: "Two large deliveries came in on the same day. That created a backlog, so it took longer to put everything away.",
+    answerJa: "大型の納品が2件、同じ日に届きました。そのせいで処理待ちがたまり、すべてを棚に収めるのに時間がかかりました。",
+    keyPhrases: ["came in on the same day", "created a backlog", "took longer to put everything away"],
+    scene: "dock-to-stock time（荷物が届いてから棚に収まり、使える状態になるまでの時間）が悪くなった理由を聞かれた場面です。",
+    tip: "言い訳ではなく、「何が起きたか → その結果どうなったか」を事実だけで説明します。backlog は「たまった処理待ち」です。",
+    followUps: ["Is it back to normal now?（今は元に戻っていますか？）", "Yes, we cleared the backlog yesterday.（はい、昨日で処理待ちは片づきました）"]
+  },
+  {
+    id: "metrics-root-cause",
+    title: "原因を調べて伝える",
+    category: "メトリクス改善",
+    partner: "リーダー",
+    question: "Do you know what's causing the count errors?",
+    questionJa: "数の誤差が出ている原因は分かりますか？",
+    answer: "I looked into it. Most of the errors come from two bins where similar parts are stored side by side.",
+    answerJa: "調べてみました。誤差の大半は、似た部品が隣り合わせに置かれている2つの棚箱で起きています。",
+    keyPhrases: ["I looked into it", "Most of the errors come from", "side by side"],
+    scene: "棚卸しで数のずれが続いていて、原因を聞かれた場面です。",
+    tip: "「全体がダメ」ではなく「どこで起きているか」まで絞り込んで伝えると、対策が決めやすくなります。",
+    followUps: ["How did you find that out?（どうやって分かったんですか？）", "I sorted the errors by bin location.（誤差を棚の場所ごとに分けて集計しました）"]
+  },
+  {
+    id: "metrics-propose-fix",
+    title: "改善案を提案する",
+    category: "メトリクス改善",
+    partner: "リーダー",
+    question: "Any ideas on how we can fix that?",
+    questionJa: "どうすれば直せるか、何かアイデアはありますか？",
+    answer: "I'd like to separate those parts and add clearer labels. Can we try it for two weeks and compare the numbers?",
+    answerJa: "それらの部品を離して置き、ラベルを分かりやすくしたいです。2週間試して、数字を比べてみてもいいですか？",
+    keyPhrases: ["I'd like to", "try it for two weeks and compare the numbers"],
+    scene: "原因が分かり、対策のアイデアを求められた場面です。",
+    tip: "「小さく試して、数字で比べる」という提案は、失敗しても影響が小さいので受け入れてもらいやすくなります。",
+    followUps: ["Sounds good. Go ahead.（いいですね。進めてください）"]
+  },
+  {
+    id: "metrics-report-result",
+    title: "改善の結果を報告する",
+    category: "メトリクス改善",
+    partner: "リーダー",
+    question: "How did the new labeling work out?",
+    questionJa: "新しいラベルの付け方はどうでしたか？",
+    answer: "It worked well. Count errors dropped by about 60 percent over the two weeks.",
+    answerJa: "うまくいきました。2週間で、数の誤差が約60%減りました。",
+    keyPhrases: ["It worked well", "dropped by about 60 percent"],
+    scene: "試していた改善の結果を聞かれた場面です。",
+    tip: "dropped by 60 percent は「60%減った」、dropped to 60 percent は「60%まで下がった」。前置詞1つで意味が変わります。",
+    followUps: ["Great work. Let's keep it going.（よくやりました。このまま続けましょう）"]
+  },
+  {
+    id: "metrics-ask-data",
+    title: "データを送ってもらう",
+    category: "メトリクス改善",
+    partner: "他チームの同僚",
+    question: "What do you need from me?",
+    questionJa: "私から何が必要ですか？",
+    answer: "Could you send me last month's ticket data? I want to check how long parts requests take on average.",
+    answerJa: "先月のチケットのデータを送ってもらえますか？部品の依頼に、平均でどれくらい時間がかかっているか確認したいんです。",
+    keyPhrases: ["Could you send me last month's ticket data?", "on average"],
+    scene: "改善のために、他のチームにデータをお願いする場面です。",
+    tip: "「何が欲しいか」と「何に使うか」をセットで伝えると、相手も必要なデータを選びやすくなります。",
+    followUps: ["Sure. Is a spreadsheet OK?（いいですよ。表計算ファイルで大丈夫ですか？）"]
+  },
+  {
+    id: "metrics-set-target",
+    title: "目標を聞かれた",
+    category: "メトリクス改善",
+    partner: "リーダー",
+    question: "What's a realistic target for next month?",
+    questionJa: "来月の目標として、現実的なのはどのくらいですか？",
+    answer: "I think 99.5 percent is realistic. If we keep the new process, we should get there in about four weeks.",
+    answerJa: "99.5%が現実的だと思います。新しいやり方を続ければ、4週間ほどで達成できるはずです。",
+    keyPhrases: ["is realistic", "we should get there"],
+    scene: "次の目標をどこに置くか相談された場面です。",
+    tip: "目標の数字だけでなく、「どうすれば届くか」の条件も一緒に言うと説得力が増します。get there＝目標に届く。",
+    followUps: ["What could stop us from getting there?（達成の妨げになりそうなことは？）"]
+  },
+  {
+    id: "metrics-check-data",
+    title: "良すぎる数字を確かめる",
+    category: "メトリクス改善",
+    partner: "リーダー",
+    question: "These numbers look much better than usual. Is that right?",
+    questionJa: "いつもよりずっと良い数字ですね。合っていますか？",
+    answer: "Good question. I'll double-check the data before we share it. Something may have been counted twice.",
+    answerJa: "いい質問ですね。共有する前にデータを確認し直します。何かが二重に数えられているかもしれません。",
+    keyPhrases: ["double-check the data before we share it", "counted twice"],
+    scene: "数字が急に良くなり、本当に正しいか聞かれた場面です。",
+    tip: "良すぎる数字もまず疑います。共有する前に確かめる姿勢は、数字への信頼につながります。",
+    followUps: ["Thanks. Let me know what you find.（ありがとう。分かったら教えてください）"]
+  },
+  {
+    id: "metrics-roll-out",
+    title: "他のチームにも広げる",
+    category: "メトリクス改善",
+    partner: "マネージャー",
+    question: "Should we roll this out to the other teams?",
+    questionJa: "このやり方を他のチームにも広げるべきでしょうか？",
+    answer: "Yes, but let's write a simple guide first. That way, everyone follows the same steps.",
+    answerJa: "はい、でもまず簡単な手順書を作りましょう。そうすれば、全員が同じ手順で進められます。",
+    keyPhrases: ["write a simple guide first", "everyone follows the same steps"],
+    scene: "うまくいった改善を、他のチームにも広げるか相談された場面です。",
+    tip: "roll out は「（新しいやり方を）展開する」。手順をそろえてから広げるのが、効果を保つコツです。",
+    followUps: ["Can you draft it by Friday?（金曜までに下書きを作れますか？）", "Sure, I'll have it ready by then.（はい、それまでに用意します）"]
   }
 ];
