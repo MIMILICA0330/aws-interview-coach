@@ -15,7 +15,7 @@
  *
  * 機密情報（施設名・社内システム名など）は入れず、一般的な用語だけにしています。
  */
-window.CATEGORIES = ["パーツ払い出し", "入荷・検品", "出荷・RMA", "在庫管理", "朝礼・引き継ぎ", "聞き返し・確認", "安全・セキュリティ", "メトリクス改善"];
+window.CATEGORIES = ["パーツ払い出し", "入荷・検品", "出荷・RMA", "在庫管理", "朝礼・引き継ぎ", "聞き返し・確認", "安全・セキュリティ", "メトリクス改善", "SOP改善"];
 
 window.DEFAULT_CARDS = [
   // ── パーツ払い出し ─────────────────────────────
@@ -689,5 +689,132 @@ window.DEFAULT_CARDS = [
     scene: "うまくいった改善を、他のチームにも広げるか相談された場面です。",
     tip: "roll out は「（新しいやり方を）展開する」。手順をそろえてから広げるのが、効果を保つコツです。",
     followUps: ["Can you draft it by Friday?（金曜までに下書きを作れますか？）", "Sure, I'll have it ready by then.（はい、それまでに用意します）"]
+  },
+  // ── SOP改善（標準作業手順書の見直しミーティング）─────────────────
+  {
+    id: "sop-unclear-step",
+    title: "分かりにくい手順を指摘する",
+    category: "SOP改善",
+    partner: "リーダー",
+    question: "Does anyone have feedback on the receiving SOP?",
+    questionJa: "入荷のSOP（標準作業手順書）について、何か意見はありますか？",
+    answer: "Yes. Step four is a bit unclear. New members often skip the photo check because it isn't written clearly.",
+    answerJa: "はい。手順4が少し分かりにくいです。はっきり書かれていないので、新しいメンバーが写真での確認を飛ばしがちです。",
+    keyPhrases: ["Step four is a bit unclear", "isn't written clearly"],
+    scene: "SOP改善ミーティングで、手順書への意見を求められた場面です。",
+    tip: "「どこが」「なぜ問題か（実際に起きていること）」をセットで言うと、ただの不満ではなく改善の意見として伝わります。",
+    followUps: ["Good point. What would make it clearer?（いい指摘ですね。どうすれば分かりやすくなりますか？）"]
+  },
+  {
+    id: "sop-actual-vs-written",
+    title: "手順書と実際の作業が違う",
+    category: "SOP改善",
+    partner: "リーダー",
+    question: "Is everyone following the SOP as written?",
+    questionJa: "みんな、SOPに書かれているとおりに作業していますか？",
+    answer: "Not exactly. In practice, we scan the label before we count the boxes. The SOP says the opposite.",
+    answerJa: "正確には違います。実際には、箱を数える前にラベルをスキャンしています。SOPでは逆の順番になっています。",
+    keyPhrases: ["Not exactly", "In practice", "The SOP says the opposite"],
+    scene: "手順書と現場のやり方がずれていることに気づいている場面です。",
+    tip: "as written は「書かれたとおりに」。現場とのずれを正直に伝えるのが、改善の出発点です。",
+    followUps: ["Which way works better?（どちらのやり方が良いですか？）"]
+  },
+  {
+    id: "sop-propose-change",
+    title: "手順の変更を提案する",
+    category: "SOP改善",
+    partner: "リーダー",
+    question: "So what change would you suggest?",
+    questionJa: "では、どんな変更を提案しますか？",
+    answer: "I suggest we combine steps three and five. It removes one trip to the shelf and saves about two minutes per delivery.",
+    answerJa: "手順3と5をまとめることを提案します。棚への往復が1回減り、1件あたり約2分短くなります。",
+    keyPhrases: ["I suggest we combine steps three and five", "saves about two minutes per delivery"],
+    scene: "具体的な変更案を求められた場面です。",
+    tip: "I suggest we 〜 は「〜しましょうと提案します」。何が減って、どれくらい良くなるかを数字で添えます。",
+    followUps: ["How did you measure the two minutes?（2分というのはどうやって測りましたか？）", "I timed ten deliveries last week.（先週、10件の納品で時間を測りました）"]
+  },
+  {
+    id: "sop-safety-review",
+    title: "安全面への影響を聞かれた",
+    category: "SOP改善",
+    partner: "安全担当",
+    question: "Does this change affect safety or security in any way?",
+    questionJa: "この変更は、安全やセキュリティに何か影響しますか？",
+    answer: "I don't think so, but I'd like the safety team to review it before we make it official.",
+    answerJa: "影響はないと思いますが、正式にする前に安全担当チームに確認してもらいたいです。",
+    keyPhrases: ["I don't think so", "review it before we make it official"],
+    scene: "手順の変更が安全・セキュリティに影響しないか確認された場面です。",
+    tip: "自分の判断だけで「大丈夫」と言い切らず、担当チームの確認を入れると安心してもらえます。",
+    followUps: ["Sure, send it over and I'll take a look.（いいですよ、送ってくれれば確認します）"]
+  },
+  {
+    id: "sop-handle-pushback",
+    title: "反対意見に答える",
+    category: "SOP改善",
+    partner: "同僚",
+    question: "I'm not sure about this. The current process has worked fine for years.",
+    questionJa: "これはどうでしょう。今のやり方で何年も問題なく回っていますよ。",
+    answer: "I understand. It does work, but it takes extra time. How about we test it for one week and compare?",
+    answerJa: "おっしゃることは分かります。確かに今のやり方でも回りますが、余分に時間がかかっています。1週間試して比べてみるのはどうでしょう？",
+    keyPhrases: ["I understand", "How about we test it for one week and compare?"],
+    scene: "変更に慎重な人から反対意見が出た場面です。",
+    tip: "まず相手の意見を受け止めてから、小さく試す案を出すと角が立ちません。How about we 〜? は「〜してみませんか？」。",
+    followUps: ["OK, let's give it a try.（分かりました、試してみましょう）"]
+  },
+  {
+    id: "sop-ask-for-input",
+    title: "現場の意見を聞く",
+    category: "SOP改善",
+    partner: "リーダー",
+    question: "Can you lead this part of the meeting?",
+    questionJa: "会議のこのパートを進めてもらえますか？",
+    answer: "Sure. Before we decide, I'd like to hear from the people who do this task every day. Any concerns?",
+    answerJa: "はい。決める前に、この作業を毎日担当している人の意見を聞きたいです。何か気になる点はありますか？",
+    keyPhrases: ["I'd like to hear from", "Any concerns?"],
+    scene: "自分が司会役になって、メンバーの意見を引き出す場面です。",
+    tip: "実際に作業する人の声を先に聞くと、決まったあとも手順が守られやすくなります。",
+    followUps: ["One thing. The new step might be hard on the night shift.（1点だけ。新しい手順は夜勤には大変かもしれません）"]
+  },
+  {
+    id: "sop-next-steps",
+    title: "会議の最後に次の作業を確認",
+    category: "SOP改善",
+    partner: "リーダー",
+    question: "Let's wrap up. What are the next steps?",
+    questionJa: "そろそろまとめましょう。次は何をしますか？",
+    answer: "I'll update the draft by Wednesday. Then we'll review it together and run a one-week trial.",
+    answerJa: "私が水曜までに下書きを更新します。そのあと一緒に見直して、1週間の試行を行います。",
+    keyPhrases: ["update the draft by Wednesday", "run a one-week trial"],
+    scene: "ミーティングの終わりに、次にやることを確認する場面です。",
+    tip: "wrap up は「（会議を）まとめる」。「誰が・何を・いつまでに」をはっきり言うのがポイントです。",
+    followUps: ["Sounds like a plan.（それでいきましょう）"]
+  },
+  {
+    id: "sop-roll-out-training",
+    title: "新しい手順をみんなに伝える",
+    category: "SOP改善",
+    partner: "マネージャー",
+    question: "How will we make sure everyone follows the new version?",
+    questionJa: "全員が新しい版のとおりに作業するには、どうしますか？",
+    answer: "I'll do a short walkthrough at the next stand-up and post the updated steps at the workstation.",
+    answerJa: "次の朝礼で手順を短く説明し、更新した手順を作業場所に掲示します。",
+    keyPhrases: ["do a short walkthrough", "post the updated steps"],
+    scene: "新しいSOPが決まり、全員への伝え方を聞かれた場面です。",
+    tip: "walkthrough は「実際の流れに沿って一つずつ説明すること」。口頭と掲示の両方で伝えると定着します。",
+    followUps: ["What about people who miss the stand-up?（朝礼に出られない人はどうしますか？）", "I'll walk them through it one-on-one.（個別に説明します）"]
+  },
+  {
+    id: "sop-old-version",
+    title: "古い版の手順書が残っていた",
+    category: "SOP改善",
+    partner: "同僚",
+    question: "I found an old copy of the SOP at the packing station.",
+    questionJa: "梱包場所に、古い版のSOPが置いてありました。",
+    answer: "Thanks for catching that. I'll remove it and make sure only the latest version is posted.",
+    answerJa: "気づいてくれてありがとうございます。それを片付けて、最新版だけが掲示されるようにします。",
+    keyPhrases: ["Thanks for catching that", "only the latest version"],
+    scene: "手順を変えたあと、古い版が現場に残っているのが見つかった場面です。",
+    tip: "古い手順が残っていると、間違った作業の原因になります。catch は「（問題に）気づく」という意味でよく使います。",
+    followUps: ["Should we check the other stations too?（ほかの作業場所も確認しましょうか？）"]
   }
 ];
