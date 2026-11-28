@@ -19,9 +19,9 @@
   let currentScreen = "home-screen";
   let currentFilter = "All";
   let currentStatus = "All";
-  let selectedCardId = null;
-  let practiceCards = [];
-  let practiceIndex = 0;
+  // いま画面に出しているカードの並び（一覧の絞り込み結果、または「今日の練習」の5枚）
+  let deck = { cards: [], index: 0, title: "", back: "home-screen" };
+  let libraryCards = [];
   let mediaRecorder = null;
   let recordingChunks = [];
   let recordingStartedAt = 0;
@@ -88,8 +88,7 @@
     const phrases = cardPhrases.filter(Boolean).map((phrase) => escapeRegExp(escapeHtml(phrase))).sort((a, b) => b.length - a.length);
     return phrases.length ? html.replace(new RegExp(`(${phrases.join("|")})`, "gi"), '<strong class="key-phrase">$1</strong>') : html;
   };
-  const keyPhraseLegendMarkup = '<p class="key-phrase-legend"><span>●</span> 赤太字は、現場で覚えておきたいフレーズです。</p>';
-  const showToast = (message) => {
+    const showToast = (message) => {
     toast.textContent = message;
     toast.classList.add("show");
     window.clearTimeout(showToast.timeout);
@@ -100,9 +99,9 @@
     try {
       const saved = JSON.parse(localStorage.getItem(SPEECH_KEY) || "{}");
       const rate = Number(saved.rate);
-      return { voiceName: typeof saved.voiceName === "string" ? saved.voiceName : "", japaneseVoiceName: typeof saved.japaneseVoiceName === "string" ? saved.japaneseVoiceName : "", rate: rate >= 0.65 && rate <= 1.3 ? rate : 0.78, sentencePause: saved.sentencePause === true };
+      return { voiceName: typeof saved.voiceName === "string" ? saved.voiceName : "", japaneseVoiceName: typeof saved.japaneseVoiceName === "string" ? saved.japaneseVoiceName : "", rate: rate >= 0.65 && rate <= 1.3 ? rate : 0.78, sentencePause: saved.sentencePause === true, autoPlay: saved.autoPlay === true };
     } catch (_) {
-      return { voiceName: "", japaneseVoiceName: "", rate: 0.78, sentencePause: false };
+      return { voiceName: "", japaneseVoiceName: "", rate: 0.78, sentencePause: false, autoPlay: false };
     }
   }
 
@@ -199,6 +198,10 @@
     }
     const rateSelect = document.getElementById("speech-rate");
     if (rateSelect) rateSelect.value = nearestSpeedValue(speechSettings.rate);
+    const pauseToggle = document.getElementById("sentence-pause");
+    if (pauseToggle) pauseToggle.checked = speechSettings.sentencePause;
+    const autoPlayToggle = document.getElementById("auto-play");
+    if (autoPlayToggle) autoPlayToggle.checked = speechSettings.autoPlay;
     const chosenEnglish = chooseEnglishVoice(englishVoices);
     const chosenJapanese = chooseJapaneseVoice();
     if (englishStatus) englishStatus.textContent = chosenEnglish ? `使用中の英語音声: ${chosenEnglish.name}` : "端末の英語音声を読み込み中...";
@@ -214,9 +217,7 @@
     return SPEED_OPTIONS.reduce((best, option) => Math.abs(Number(option.value) - rate) < Math.abs(Number(best.value) - rate) ? option : best, SPEED_OPTIONS[0]).value;
   }
 
-  function speedOptionsMarkup() {
-    return SPEED_OPTIONS.map((option) => `<option value="${option.value}">${option.label}</option>`).join("");
-  }
+
 
   function updateSpeechControls(block, playing) {
     if (!block) return;
@@ -259,11 +260,10 @@
     stopSpeech();
     currentScreen = screenId;
     screens.forEach((screen) => screen.classList.toggle("active", screen.id === screenId));
-    document.querySelectorAll(".nav-item").forEach((button) => button.classList.toggle("active", button.dataset.go === screenId || (screenId !== "home-screen" && button.dataset.go === "library-screen" && ["detail-screen", "editor-screen"].includes(screenId))));
+    document.querySelectorAll(".nav-item").forEach((button) => button.classList.toggle("active", button.dataset.go === screenId || (button.dataset.go === "library-screen" && ["practice-screen", "editor-screen"].includes(screenId) && deck.back === "library-screen")));
     window.scrollTo({ top: 0, behavior: "smooth" });
     if (screenId === "library-screen") renderLibrary(options.filter || currentFilter);
-    if (screenId === "practice-screen") startPractice(options.mode || "daily");
-    if (screenId === "detail-screen" && selectedCardId) renderDetail(selectedCardId);
+    if (screenId === "practice-screen" && options.mode === "daily") startDailyPractice();
     if (screenId === "home-screen") renderStats();
   }
 
@@ -334,6 +334,8 @@
     const list = document.getElementById("card-list");
     const empty = document.getElementById("library-empty");
     const cards = getCards().filter((card) => (filter === "All" || card.category === filter) && matchesStatus(card, status));
+    libraryCards = cards;
+    document.getElementById("library-play-button").hidden = cards.length === 0;
     list.innerHTML = cards.map((card) => {
       const hasAnswer = Boolean(card.answer);
       return `<button class="library-card" data-card-id="${escapeHtml(card.id)}"><div class="card-meta"><span class="tag">${escapeHtml(card.category)}</span><span class="tag lp">相手：${escapeHtml(card.partner || "—")}</span>${markBadgesMarkup(card)}</div><h3><span class="card-no">${card.no}</span>${escapeHtml(card.title)}</h3><p>${escapeHtml(card.question)}</p><div class="card-footer"><span>${hasAnswer ? "返答例あり" : "返答例を追加できます"}</span><strong>練習する&nbsp;›</strong></div></button>`;
@@ -342,10 +344,7 @@
     const hasAnyCard = getCards().length !== 0;
     empty.querySelector("h3").textContent = hasAnyCard ? "当てはまるカードがありません" : "まだカードがありません";
     empty.querySelector("p").textContent = hasAnyCard ? "上の絞り込みを変えてみてください。" : "「＋追加」から自分の会話カードを登録できます。";
-    list.querySelectorAll("[data-card-id]").forEach((button) => button.addEventListener("click", () => {
-      selectedCardId = button.dataset.cardId;
-      navigate("detail-screen");
-    }));
+    list.querySelectorAll("[data-card-id]").forEach((button, index) => button.addEventListener("click", () => openDeck(libraryCards, index, "カード一覧", "library-screen")));
   }
 
   function notesMarkup(card) {
@@ -440,89 +439,98 @@
     playWithBrowserSpeech(text, block, language, speechRun);
   }
 
-  function speechBlockMarkup(id, label, translation, translationLabel = "日本語訳を音読") {
-    const hasTranslation = Boolean(translation);
-    const japanese = translation || "日本語訳が未入力です。カード編集から追加できます。";
-    return `<div class="speech-block" data-speech-block="${escapeHtml(id)}"><div class="speech-row"><button class="audio-button speech-play-button" type="button" data-label="${escapeHtml(label)}"><span>◉</span> ${escapeHtml(label)}</button><button class="speech-stop-button" type="button" disabled>■ 停止</button></div><div class="speech-options"><label class="speech-speed-label">速度<select class="speech-speed-select">${speedOptionsMarkup()}</select></label><label class="pause-mode-label"><input class="speech-pause-toggle" type="checkbox" ${speechSettings.sentencePause ? "checked" : ""} /> 文ごとに5秒ポーズ</label><button class="translation-button" type="button">日本語訳を表示</button></div><div class="translation-panel" hidden><div class="translation-label">日本語</div><p>${escapeHtml(japanese)}</p><button class="translation-speak-button" type="button" data-label="${escapeHtml(translationLabel)}" ${hasTranslation ? "" : "disabled"}><span>◉</span> ${escapeHtml(translationLabel)}</button></div></div>`;
+  // 再生ボタン・停止・日本語訳を1行にまとめた、短い文向けの音声ブロック
+  function speechBlockMarkup(id, label, translation) {
+    const japanese = translation || "日本語訳が未入力です。";
+    return `<div class="speech-block" data-speech-block="${escapeHtml(id)}"><div class="speech-row"><button class="audio-button speech-play-button" type="button" data-label="${escapeHtml(label)}"><span>◉</span> ${escapeHtml(label)}</button><button class="speech-stop-button" type="button" disabled aria-label="停止">■</button><button class="translation-button" type="button" aria-expanded="false">訳</button></div><div class="translation-panel" hidden><p>${escapeHtml(japanese)}</p><button class="translation-speak-button" type="button" data-label="日本語を聞く" ${translation ? "" : "disabled"}><span>◉</span> 日本語を聞く</button></div></div>`;
   }
 
   function bindSpeechBlock(block, text) {
     if (!block) return;
-    const speedSelect = block.querySelector(".speech-speed-select");
-    if (speedSelect) speedSelect.value = nearestSpeedValue(speechSettings.rate);
     block.querySelector(".speech-play-button")?.addEventListener("click", () => speak(text, block, "english"));
-    block.querySelector(".translation-speak-button")?.addEventListener("click", () => {
-      const translationText = block.querySelector(".translation-panel p")?.textContent || "";
-      speak(translationText, block, "japanese");
-    });
+    block.querySelector(".translation-speak-button")?.addEventListener("click", () => speak(block.querySelector(".translation-panel p")?.textContent || "", block, "japanese"));
     block.querySelector(".speech-stop-button")?.addEventListener("click", stopSpeech);
-    speedSelect?.addEventListener("change", (event) => {
-      stopSpeech();
-      speechSettings.rate = Number(event.target.value);
-      saveSpeechSettings();
-      showToast("再生速度を設定しました");
-    });
-    block.querySelector(".speech-pause-toggle")?.addEventListener("change", (event) => {
-      stopSpeech();
-      speechSettings.sentencePause = event.target.checked;
-      saveSpeechSettings();
-      showToast(event.target.checked ? "文ごと5秒ポーズを設定しました" : "文ごと5秒ポーズを解除しました");
-    });
     block.querySelector(".translation-button")?.addEventListener("click", (event) => {
       const panel = block.querySelector(".translation-panel");
-      const visible = panel.hidden;
-      panel.hidden = !visible;
-      event.currentTarget.textContent = visible ? "日本語訳を隠す" : "日本語訳を表示";
+      panel.hidden = !panel.hidden;
+      event.currentTarget.classList.toggle("on", !panel.hidden);
+      event.currentTarget.setAttribute("aria-expanded", String(!panel.hidden));
     });
   }
 
-  function renderPracticeCard() {
-    const card = practiceCards[practiceIndex];
+  // カード1枚を表示します。一覧から開いても「今日の練習」でも、同じ画面で前後に移動できます。
+  function renderDeckCard() {
+    const card = deck.cards[deck.index];
     if (!card) return;
-    document.getElementById("session-progress").textContent = `${practiceIndex + 1} / ${practiceCards.length}`;
-    document.getElementById("progress-fill").style.width = `${((practiceIndex + 1) / practiceCards.length) * 100}%`;
-    const practiceCard = document.getElementById("practice-card");
-    practiceCard.innerHTML = `<div class="question-label">${card.no} · ${escapeHtml(card.category)} · 相手：${escapeHtml(card.partner || "—")}</div><p class="practice-title">${escapeHtml(card.title)}</p><h3 class="practice-question">${escapeHtml(card.question)}</h3>${speechBlockMarkup("practice-question", "相手のセリフを聞く", card.questionJa)}${card.answer ? `<div class="answer-box"><h3>返答例</h3>${keyPhraseLegendMarkup}<p>${highlightEnglish(card.answer, card.keyPhrases)}</p>${speechBlockMarkup("practice-answer", "返答例を聞く", card.answerJa)}</div>` : `<div class="answer-box"><h3>返答のヒント</h3>${notesMarkup(card) || "<p>自分の言葉で短く返してみましょう。</p>"}</div>`}${markButtonsMarkup(card)}`;
-    bindMarkButtons(practiceCard);
-    bindSpeechBlock(practiceCard.querySelector('[data-speech-block="practice-question"]'), card.question);
-    bindSpeechBlock(practiceCard.querySelector('[data-speech-block="practice-answer"]'), card.answer);
-    appendSavedAudio(practiceCard, card.id);
+    const total = deck.cards.length;
+    const isLast = deck.index === total - 1;
+    document.getElementById("practice-title").textContent = deck.title;
+    document.getElementById("practice-back").dataset.go = deck.back;
+    document.getElementById("session-progress").textContent = `${deck.index + 1} / ${total}`;
+    document.getElementById("progress-fill").style.width = `${((deck.index + 1) / total) * 100}%`;
+    document.getElementById("delete-card-button").hidden = !getCustomCards().some((item) => item.id === card.id);
+    document.getElementById("deck-prev").disabled = deck.index === 0;
+    document.getElementById("deck-next").innerHTML = isLast ? "完了 ✓" : "次へ <span>›</span>";
+    const more = [notesMarkup(card), card.followUps?.length ? `<p class="more-label">このあと続きそうなひとこと</p><ul class="followup-list">${card.followUps.map((line) => `<li>${escapeHtml(line)}</li>`).join("")}</ul>` : ""].join("");
+    const view = document.getElementById("practice-card");
+    view.innerHTML = `<div class="question-label">${card.no} · ${escapeHtml(card.category)} · 相手：${escapeHtml(card.partner || "—")}</div><p class="practice-title">${escapeHtml(card.title)}</p><h3 class="practice-question">${escapeHtml(card.question)}</h3>${speechBlockMarkup("deck-question", "相手のセリフを聞く", card.questionJa)}${card.answer ? `<div class="answer-box"><h3>あなたの返答例</h3><p>${highlightEnglish(card.answer, card.keyPhrases)}</p>${speechBlockMarkup("deck-answer", "返答例を聞く", card.answerJa)}</div>` : ""}${markButtonsMarkup(card)}${more ? `<details class="card-more"><summary>場面・コツ・続きのひとこと</summary>${more}</details>` : ""}`;
+    bindMarkButtons(view);
+    bindSpeechBlock(view.querySelector('[data-speech-block="deck-question"]'), card.question);
+    bindSpeechBlock(view.querySelector('[data-speech-block="deck-answer"]'), card.answer);
+    appendSavedAudio(view, card.id);
+    if (speechSettings.autoPlay) speak(card.question, view.querySelector('[data-speech-block="deck-question"]'), "english");
   }
 
-  function startPractice(mode) {
+  function openDeck(cards, index, title, back) {
+    if (!cards.length) return;
+    deck = { cards: [...cards], index, title, back };
+    navigate("practice-screen");
+    renderDeckCard();
+    recordSession();
+  }
+
+  function startDailyPractice() {
     const cards = getCards();
     if (!cards.length) return;
     // 「今日の練習」は、まだ「覚えた」にしていないカードから優先して選びます。
     const shuffle = (list) => [...list].sort(() => Math.random() - 0.5);
     const todo = shuffle(cards.filter((card) => !hasMark(card.id, "done")));
     const done = shuffle(cards.filter((card) => hasMark(card.id, "done")));
-    practiceCards = mode === "daily" ? [...todo, ...done].slice(0, Math.min(PRACTICE_SIZE, cards.length)) : cards;
-    practiceIndex = 0;
-    renderPracticeCard();
+    deck = { cards: [...todo, ...done].slice(0, Math.min(PRACTICE_SIZE, cards.length)), index: 0, title: "今日の練習", back: "home-screen" };
+    renderDeckCard();
     recordSession();
   }
 
-  function nextPracticeCard() {
-    if (practiceIndex < practiceCards.length - 1) {
-      practiceIndex += 1;
-      renderPracticeCard();
+  function moveDeck(step) {
+    const next = deck.index + step;
+    if (next < 0) return;
+    if (next >= deck.cards.length) {
+      showToast(deck.back === "home-screen" ? "今日の練習が完了しました" : "最後のカードまで練習しました");
+      navigate(deck.back);
       return;
     }
-    showToast("今日の練習が完了しました");
-    navigate("home-screen");
+    stopSpeech();
+    deck.index = next;
+    renderDeckCard();
+    window.scrollTo({ top: 0 });
   }
 
-  function renderDetail(id) {
-    const card = getCard(id);
-    if (!card) return;
-    const detailCard = document.getElementById("detail-card");
-    detailCard.innerHTML = `<div class="card-meta"><span class="tag">${escapeHtml(card.category)}</span><span class="tag lp">相手：${escapeHtml(card.partner || "—")}</span></div><h3><span class="card-no">${card.no}</span>${escapeHtml(card.title)}</h3>${markButtonsMarkup(card)}<div class="detail-section"><div class="section-label">相手のセリフ</div><p class="practice-question" style="font-size:19px;margin:0;color:var(--ink)">${escapeHtml(card.question)}</p>${speechBlockMarkup("detail-question", "相手のセリフを聞く", card.questionJa)}</div>${card.answer ? `<div class="detail-section"><div class="section-label">あなたの返答例</div>${keyPhraseLegendMarkup}<p>${highlightEnglish(card.answer, card.keyPhrases)}</p>${speechBlockMarkup("detail-answer", "返答例を聞く", card.answerJa)}</div>` : ""}${notesMarkup(card) ? `<div class="detail-section"><div class="section-label">場面とコツ</div>${notesMarkup(card)}</div>` : ""}${card.followUps?.length ? `<div class="detail-section"><div class="section-label">このあと続きそうなひとこと</div><ul class="followup-list">${card.followUps.map((line) => `<li>${escapeHtml(line)}</li>`).join("")}</ul></div>` : ""}<button class="primary-button" id="detail-record-button"><span class="button-icon">●</span>このカードで録音する</button>`;
-    bindMarkButtons(detailCard);
-    bindSpeechBlock(detailCard.querySelector('[data-speech-block="detail-question"]'), card.question);
-    bindSpeechBlock(detailCard.querySelector('[data-speech-block="detail-answer"]'), card.answer);
-    document.getElementById("detail-record-button").addEventListener("click", () => openRecorder(card.id));
-    appendSavedAudio(document.getElementById("detail-card"), card.id);
-    document.getElementById("delete-card-button").style.visibility = getCustomCards().some((item) => item.id === id) ? "visible" : "hidden";
+  // 左右にスワイプ（PCでは ← → キー）でも前後のカードに移動できます。
+  function bindDeckGestures() {
+    const area = document.getElementById("practice-card");
+    let startX = 0;
+    let startY = 0;
+    area.addEventListener("touchstart", (event) => { startX = event.touches[0].clientX; startY = event.touches[0].clientY; }, { passive: true });
+    area.addEventListener("touchend", (event) => {
+      const dx = event.changedTouches[0].clientX - startX;
+      const dy = event.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) moveDeck(dx < 0 ? 1 : -1);
+    }, { passive: true });
+    document.addEventListener("keydown", (event) => {
+      if (currentScreen !== "practice-screen" || /input|textarea|select/i.test(event.target.tagName)) return;
+      if (event.key === "ArrowRight") moveDeck(1);
+      if (event.key === "ArrowLeft") moveDeck(-1);
+    });
   }
 
   function saveCustomCard(card) {
@@ -546,10 +554,11 @@
   }
 
   function deleteSelectedCard() {
-    if (!selectedCardId || !getCustomCards().some((card) => card.id === selectedCardId)) return;
+    const cardId = deck.cards[deck.index]?.id;
+    if (!cardId || !getCustomCards().some((card) => card.id === cardId)) return;
     if (!window.confirm("この追加カードを削除しますか？")) return;
-    localStorage.setItem(CUSTOM_KEY, JSON.stringify(getCustomCards().filter((card) => card.id !== selectedCardId)));
-    selectedCardId = null;
+    localStorage.setItem(CUSTOM_KEY, JSON.stringify(getCustomCards().filter((card) => card.id !== cardId)));
+    renderCategoryControls();
     showToast("カードを削除しました");
     navigate("library-screen");
   }
@@ -614,8 +623,7 @@
         await saveRecording(cardId, blob);
         document.getElementById("recording-modal").hidden = true;
         showToast("録音を保存しました");
-        if (currentScreen === "practice-screen") renderPracticeCard();
-        if (currentScreen === "detail-screen") renderDetail(cardId);
+        if (currentScreen === "practice-screen") renderDeckCard();
       };
       mediaRecorder.start();
     } catch (error) {
@@ -668,8 +676,13 @@
   });
   document.getElementById("filter-row").addEventListener("click", (event) => { const chip = event.target.closest("[data-filter]"); if (chip) renderLibrary(chip.dataset.filter); });
   document.getElementById("status-row").addEventListener("click", (event) => { const chip = event.target.closest("[data-status]"); if (chip) renderLibrary(currentFilter, chip.dataset.status); });
-  document.getElementById("skip-button").addEventListener("click", nextPracticeCard);
-  document.getElementById("start-answer-button").addEventListener("click", () => openRecorder(practiceCards[practiceIndex]?.id));
+  document.getElementById("deck-prev").addEventListener("click", () => moveDeck(-1));
+  document.getElementById("deck-next").addEventListener("click", () => moveDeck(1));
+  document.getElementById("deck-record").addEventListener("click", () => openRecorder(deck.cards[deck.index]?.id));
+  document.getElementById("library-play-button").addEventListener("click", () => openDeck(libraryCards, 0, "カード一覧", "library-screen"));
+  document.getElementById("sentence-pause")?.addEventListener("change", (event) => { stopSpeech(); speechSettings.sentencePause = event.target.checked; saveSpeechSettings(); showToast(event.target.checked ? "文ごとに5秒止まるようにしました" : "続けて読み上げるようにしました"); });
+  document.getElementById("auto-play")?.addEventListener("change", (event) => { speechSettings.autoPlay = event.target.checked; saveSpeechSettings(); showToast(event.target.checked ? "カードを開くと自動で再生します" : "自動再生をオフにしました"); });
+  bindDeckGestures();
   document.getElementById("editor-form").addEventListener("submit", saveFormCard);
   document.getElementById("delete-card-button").addEventListener("click", deleteSelectedCard);
   document.getElementById("export-button").addEventListener("click", exportCards);
@@ -684,7 +697,7 @@
   window.addEventListener("beforeinstallprompt", (event) => { event.preventDefault(); installPrompt = event; document.getElementById("install-button").hidden = false; });
   document.getElementById("install-button").addEventListener("click", async () => { if (!installPrompt) return; installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; document.getElementById("install-button").hidden = true; });
   applyFontSize(readFontSize());
-  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js?v=dc1").catch(() => {});
+  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js?v=dc2").catch(() => {});
   if ("speechSynthesis" in window) { window.speechSynthesis.addEventListener("voiceschanged", refreshVoiceOptions); refreshVoiceOptions(); }
   renderCategoryControls();
   renderStats();
