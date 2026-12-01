@@ -501,17 +501,41 @@
     const source = await clipSource(path);
     if (run !== speechRun) return;
     await new Promise((resolve, reject) => {
+      let watchdog = null;
+      let retried = false;
+      // 終わりの合図が来ないまま止まった場合でも、見切りをつけて先へ進めるようにします。
+      const arm = (milliseconds) => {
+        window.clearTimeout(watchdog);
+        watchdog = window.setTimeout(() => done(new Error("stalled")), milliseconds);
+      };
       const done = (error) => {
+        window.clearTimeout(watchdog);
         player.onended = null;
         player.onerror = null;
+        player.onloadedmetadata = null;
+        player.onplaying = null;
+        player.onpause = null;
         stopClip = null;
         if (error) reject(error);
         else resolve();
       };
-      stopClip = () => { player.pause(); done(); };
+      stopClip = () => { done(); player.pause(); };
       player.onended = () => done();
       player.onerror = () => done(new Error("audio"));
-      player.onloadedmetadata = () => { player.playbackRate = speechSettings.rate; };
+      player.onloadedmetadata = () => {
+        player.playbackRate = speechSettings.rate;
+        if (Number.isFinite(player.duration)) arm((player.duration / speechSettings.rate) * 1000 + 4000);
+      };
+      player.onplaying = () => {
+        // iPhoneが端末の読み上げなど別の音に切り替えて、再生を勝手に一時停止させることがあります。
+        // その場合は1回だけ再開を試み、だめなら止まったことにして次へ進みます。
+        player.onpause = () => {
+          if (player.ended) return;
+          if (retried) return done(new Error("interrupted"));
+          retried = true;
+          player.play().catch((error) => done(error));
+        };
+      };
       if (playerUrl.startsWith("blob:")) URL.revokeObjectURL(playerUrl);
       playerUrl = source;
       player.src = source;
@@ -519,6 +543,7 @@
       player.webkitPreservesPitch = true;
       player.defaultPlaybackRate = speechSettings.rate;
       player.playbackRate = speechSettings.rate;
+      arm(15000);
       player.play().catch((error) => done(error));
     });
   }
@@ -748,16 +773,15 @@
 
   function playListen() {
     stopSpeech();
-    if (hasAudioFiles()) unlockPlayer();
-    else {
-      // 端末の読み上げは少し後に始めるため、押した瞬間に無音の読み上げを1回入れて再生を許可させます（iPhone対策）。
-      try {
-        const primer = new SpeechSynthesisUtterance(" ");
-        primer.volume = 0;
-        window.speechSynthesis.speak(primer);
-      } catch (_) { /* 読み上げ未対応の端末では何もしません */ }
-      keepScreenOn(); // 端末の読み上げは画面が消えると止まるため、画面をつけたままにします
-    }
+    // 押した瞬間に、録音の再生と端末の読み上げの両方を「再生してよい」状態にしておきます（iPhone対策）。
+    unlockPlayer();
+    try {
+      const primer = new SpeechSynthesisUtterance(" ");
+      primer.volume = 0;
+      window.speechSynthesis.speak(primer);
+    } catch (_) { /* 読み上げ未対応の端末では何もしません */ }
+    // 録音がないカードは端末の読み上げで流れ、画面が消えると止まるため、録音がそろうまでは画面をつけたままにします。
+    if (listen.cards.some((card) => !clipFile(card, "q") || !clipFile(card, "a"))) keepScreenOn();
     listen.playing = true;
     updateMediaSession();
     runListen(speechRun);
@@ -1089,7 +1113,7 @@
   window.addEventListener("beforeinstallprompt", (event) => { event.preventDefault(); installPrompt = event; document.getElementById("install-button").hidden = false; });
   document.getElementById("install-button").addEventListener("click", async () => { if (!installPrompt) return; installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; document.getElementById("install-button").hidden = true; });
   applyFontSize(readFontSize());
-  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js?v=dc3").catch(() => {});
+  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js?v=dc4").catch(() => {});
   if ("speechSynthesis" in window) { window.speechSynthesis.addEventListener("voiceschanged", refreshVoiceOptions); refreshVoiceOptions(); }
   renderCategoryControls();
   renderStats();
