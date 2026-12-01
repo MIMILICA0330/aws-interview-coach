@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 AUDIO_DIR = ROOT / "audio"
 LIST_FILE = ROOT / "audio-files.js"
 API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-DEFAULT_MODEL = "gemini-2.5-flash-preview-tts"
+DEFAULT_MODEL = "gemini-3.8-flash-tts"
 # 相手のセリフと自分の返答で声を変えて、会話として聞き分けやすくします。
 VOICES = {"q": "Charon", "qja": "Charon", "a": "Achernar", "aja": "Achernar"}
 FIELDS = {"q": "question", "a": "answer", "qja": "questionJa", "aja": "answerJa"}
