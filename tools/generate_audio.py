@@ -62,6 +62,10 @@ def wanted_files(cards):
     return files
 
 
+class DailyLimitReached(Exception):
+    """その日に作れる上限に達したときの合図。"""
+
+
 def synthesize(text, voice, model, api_key):
     body = {
         "contents": [{"parts": [{"text": text}]}],
@@ -69,6 +73,8 @@ def synthesize(text, voice, model, api_key):
     }
     for attempt in range(8):
         response = requests.post(API.format(model=model), json=body, headers={"x-goog-api-key": api_key}, timeout=120)
+        if response.status_code == 429 and "PerDay" in response.text:
+            raise DailyLimitReached()
         if response.status_code in (429, 500, 503):
             wait = min(60, 5 * (attempt + 1))
             print(f"    混雑のため {wait} 秒待って再試行します（{response.status_code}）", flush=True)
@@ -107,16 +113,21 @@ def main():
 
     AUDIO_DIR.mkdir(exist_ok=True)
     files = wanted_files(load_cards())
-    missing = [name for name in sorted(files) if not (AUDIO_DIR / name).exists()]
+    # 英語（q, a）を先に、日本語訳（qja, aja）を後に作ります。上限で途中で止まっても、大事な英語からそろいます。
+    order = lambda name: (name.rsplit("-", 2)[-2].endswith("ja"), name)
+    missing = [name for name in sorted(files, key=order) if not (AUDIO_DIR / name).exists()]
     print(f"必要な音声: {len(files)} 件 / これから作る: {len(missing)} 件")
     if args.dry_run:
         return
     make_silence()
     api_key = os.environ.get("GEMINI_API_KEY", "set-by-proxy")
-    for number, name in enumerate(missing[: args.limit or None], 1):
-        text, voice = files[name]
-        print(f"  [{number}/{len(missing)}] {name}", flush=True)
-        pcm_to_mp3(synthesize(text, voice, args.model, api_key), AUDIO_DIR / name)
+    try:
+        for number, name in enumerate(missing[: args.limit or None], 1):
+            text, voice = files[name]
+            print(f"  [{number}/{len(missing)}] {name}", flush=True)
+            pcm_to_mp3(synthesize(text, voice, args.model, api_key), AUDIO_DIR / name)
+    except DailyLimitReached:
+        print("今日作れる上限に達しました。ここまでの分を保存します。残りは明日以降にもう一度実行してください。")
 
     # 使われなくなった古い音声を消し、アプリ用の一覧を書き出します。
     for path in AUDIO_DIR.glob("*.mp3"):
@@ -126,7 +137,8 @@ def main():
     LIST_FILE.write_text(
         "/* 自動生成（tools/generate_audio.py）。用意できている音声ファイルの一覧です。手で編集しないでください。 */\n"
         f"window.AUDIO_FILES = {json.dumps(available, indent=0)};\n", encoding="utf-8")
-    print(f"完了: 音声 {len(available)} / {len(files)} 件")
+    english = [name for name in available if not name.rsplit("-", 2)[-2].endswith("ja")]
+    print(f"用意できた音声: {len(available)} / {len(files)} 件（うち英語 {len(english)} / {sum(1 for n in files if not n.rsplit('-', 2)[-2].endswith('ja'))} 件）")
 
 
 if __name__ == "__main__":
