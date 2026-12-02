@@ -24,7 +24,7 @@
   let deck = { cards: [], index: 0, title: "", back: "home-screen" };
   let libraryCards = [];
   // 連続ヒヤリングの状態（どのカードの、どの部分まで流したか）
-  let listen = { cards: [], index: 0, step: 0, playing: false, back: "home-screen" };
+  let listen = { cards: [], source: [], index: 0, step: 0, part: "", playing: false, back: "home-screen", mode: "speech" };
   let wakeLock = null;
   let mediaRecorder = null;
   let recordingChunks = [];
@@ -103,9 +103,9 @@
     try {
       const saved = JSON.parse(localStorage.getItem(SPEECH_KEY) || "{}");
       const rate = Number(saved.rate);
-      return { voiceName: typeof saved.voiceName === "string" ? saved.voiceName : "", japaneseVoiceName: typeof saved.japaneseVoiceName === "string" ? saved.japaneseVoiceName : "", rate: rate >= 0.65 && rate <= 1.3 ? rate : 0.78, autoPlay: saved.autoPlay === true, listenThink: [0, 3, 5, 8].includes(saved.listenThink) ? saved.listenThink : 3, listenJapanese: saved.listenJapanese === true, listenRepeat: saved.listenRepeat === true, listenLoop: saved.listenLoop !== false, listenGap: [2, 3, 5, 8].includes(saved.listenGap) ? saved.listenGap : 3 };
+      return { voiceName: typeof saved.voiceName === "string" ? saved.voiceName : "", japaneseVoiceName: typeof saved.japaneseVoiceName === "string" ? saved.japaneseVoiceName : "", rate: rate >= 0.65 && rate <= 1.3 ? rate : 0.78, autoPlay: saved.autoPlay === true, listenJapanese: saved.listenJapanese === true, listenLoop: saved.listenLoop !== false };
     } catch (_) {
-      return { voiceName: "", japaneseVoiceName: "", rate: 0.78, autoPlay: false, listenThink: 3, listenJapanese: false, listenRepeat: false, listenLoop: true, listenGap: 3 };
+      return { voiceName: "", japaneseVoiceName: "", rate: 0.78, autoPlay: false, listenJapanese: false, listenLoop: true };
     }
   }
 
@@ -201,11 +201,7 @@
       japaneseSelect.value = speechSettings.japaneseVoiceName;
     }
     ["speech-rate", "listen-rate"].forEach((id) => { const select = document.getElementById(id); if (select) select.value = nearestSpeedValue(speechSettings.rate); });
-    const thinkSelect = document.getElementById("listen-think");
-    if (thinkSelect) thinkSelect.value = String(speechSettings.listenThink);
-    const gapSelect = document.getElementById("listen-gap");
-    if (gapSelect) gapSelect.value = String(speechSettings.listenGap);
-    [["listen-japanese", "listenJapanese"], ["listen-repeat", "listenRepeat"], ["listen-loop", "listenLoop"]].forEach(([id, key]) => { const box = document.getElementById(id); if (box) box.checked = speechSettings[key]; });
+    [["listen-japanese", "listenJapanese"], ["listen-loop", "listenLoop"]].forEach(([id, key]) => { const box = document.getElementById(id); if (box) box.checked = speechSettings[key]; });
     const autoPlayToggle = document.getElementById("auto-play");
     if (autoPlayToggle) autoPlayToggle.checked = speechSettings.autoPlay;
     const chosenEnglish = chooseEnglishVoice(englishVoices);
@@ -265,7 +261,7 @@
 
   function navigate(screenId, options = {}) {
     stopSpeech();
-    if (screenId !== "listen-screen" && currentScreen === "listen-screen") { listen.playing = false; releaseScreen(); updateMediaSession(); }
+    if (screenId !== "listen-screen" && currentScreen === "listen-screen") { listen.playing = false; trackPlayer.pause(); releaseScreen(); updateMediaSession(); }
     currentScreen = screenId;
     screens.forEach((screen) => screen.classList.toggle("active", screen.id === screenId));
     document.querySelectorAll(".nav-item").forEach((button) => button.classList.toggle("active", button.dataset.go === screenId || (button.dataset.go === "library-screen" && ["practice-screen", "editor-screen"].includes(screenId) && deck.back === "library-screen")));
@@ -706,19 +702,142 @@
 
   const waitFor = (milliseconds) => new Promise((resolve) => window.setTimeout(resolve, milliseconds));
 
+  // 録音済みのカードは、全カードを1本につなげた音声（tools/generate_audio.py が作るトラック）を流し続け、
+  // カードの切り替え・飛ばし・再開は「再生位置を動かす」だけで行います。
+  // 新しく鳴らし始める動作がないので、iPhoneに止められず、画面を消しても音楽のように流れ続けます。
+  const trackPlayer = new Audio();
+  trackPlayer.preload = "auto";
+  trackPlayer.preservesPitch = true;
+  trackPlayer.webkitPreservesPitch = true;
+  const listenTrack = () => window.AUDIO_TRACKS?.[speechSettings.listenJapanese ? "ja" : "en"] || null;
+  const segmentOf = (card) => listenTrack()?.cards.find((segment) => segment.id === card?.id) || null;
+
+  function seekTrack(seconds) {
+    if (trackPlayer.readyState >= 1) trackPlayer.currentTime = seconds;
+    else trackPlayer.addEventListener("loadedmetadata", () => { trackPlayer.currentTime = seconds; }, { once: true });
+  }
+
+  function listenCardChanged() {
+    listen.part = "";
+    saveListenPosition();
+    updateMediaSession();
+    renderListenCard();
+  }
+
+  function finishListening() {
+    listen.playing = false;
+    if (listen.mode === "track") trackPlayer.pause();
+    releaseScreen();
+    updateMediaSession();
+    clearListenPosition();
+    renderListenCard();
+    showToast("最後のカードまで聞き終わりました");
+  }
+
+  // 再生位置に合わせて、今のカード・今読んでいる部分を画面に反映し、カードの区切りで次のカードへ位置を動かします。
+  function syncTrack() {
+    if (listen.mode !== "track" || !listen.playing || trackPlayer.seeking) return;
+    const time = trackPlayer.currentTime;
+    const current = segmentOf(listen.cards[listen.index]);
+    if (!current || time < current.start - 0.3) return;
+    if (time < current.end - 0.25) {
+      const part = current.parts.find(([, begin, end]) => time >= begin && time < end)?.[0] || "";
+      if (part !== listen.part) {
+        listen.part = part;
+        renderListenCard(part);
+      }
+      return;
+    }
+    // 今のカードが終わった → 並びの中の次のカードへ（そのまま続いていれば位置は動かしません）
+    let next = listen.cards.findIndex((card, index) => {
+      const segment = segmentOf(card);
+      return index > listen.index && segment && time >= segment.start - 0.3 && time < segment.end - 0.25;
+    });
+    if (next < 0) {
+      next = listen.cards.findIndex((card, index) => index > listen.index && (segmentOf(card)?.start ?? -1) >= time - 0.3);
+      if (next < 0) {
+        if (!speechSettings.listenLoop) return finishListening();
+        next = 0;
+      }
+      seekTrack(segmentOf(listen.cards[next]).start);
+    }
+    listen.index = next;
+    listenCardChanged();
+  }
+  trackPlayer.addEventListener("timeupdate", syncTrack);
+  // 読み込み直後に速度が元に戻る端末があるため、読み込みのたびに速度を設定し直します。
+  trackPlayer.addEventListener("loadedmetadata", () => { trackPlayer.playbackRate = speechSettings.rate; });
+  trackPlayer.addEventListener("ended", () => {
+    if (listen.mode !== "track" || !listen.playing) return;
+    if (!speechSettings.listenLoop) return finishListening();
+    listen.index = 0;
+    seekTrack(segmentOf(listen.cards[0]).start);
+    trackPlayer.play().catch(() => finishListening());
+    listenCardChanged();
+  });
+  // イヤホンが外れたときなど、iPhoneが自分で一時停止した場合も画面の表示を合わせます。
+  trackPlayer.addEventListener("pause", () => {
+    if (listen.mode !== "track" || !listen.playing || trackPlayer.ended) return;
+    listen.playing = false;
+    saveListenPosition();
+    updateMediaSession();
+    renderListenCard();
+  });
+
+  function playTrack() {
+    const track = listenTrack();
+    const segment = segmentOf(listen.cards[listen.index]);
+    if (!track || !segment) return;
+    const source = new URL(track.file, location.href).href;
+    if (trackPlayer.src !== source) trackPlayer.src = source;
+    const time = trackPlayer.currentTime;
+    // 一時停止していたカードの途中からはそのまま再開し、それ以外はカードの頭から流します。
+    if (trackPlayer.src !== source || time < segment.start || time >= segment.end) seekTrack(segment.start);
+    trackPlayer.defaultPlaybackRate = speechSettings.rate;
+    trackPlayer.playbackRate = speechSettings.rate;
+    listen.playing = true;
+    trackPlayer.play().catch(() => {
+      listen.playing = false;
+      renderListenCard();
+      showToast("再生できませんでした。もう一度「▶ 再生」を押してください");
+    });
+    updateMediaSession();
+    renderListenCard();
+  }
+
+  // ── 録音がないカード（自分で追加したカードなど）だけの並びは、端末の読み上げで流します ──
   function listenSteps(card) {
-    const say = (part, language, field, clipPart) => ({ part, language, text: card[field], clip: clipFile(card, clipPart) });
-    const steps = [say("question", "english", "question", "q")];
-    if (card.answer) {
-      if (speechSettings.listenThink) steps.push({ part: "think", wait: speechSettings.listenThink });
-      steps.push(say("answer", "english", "answer", "a"));
-    }
+    const steps = [{ part: "question", language: "english", text: card.question }];
+    if (card.answer) steps.push({ part: "think", wait: 3 }, { part: "answer", language: "english", text: card.answer });
     if (speechSettings.listenJapanese) {
-      if (card.questionJa) steps.push(say("questionJa", "japanese", "questionJa", "qja"));
-      if (card.answerJa) steps.push(say("answerJa", "japanese", "answerJa", "aja"));
+      if (card.questionJa) steps.push({ part: "questionJa", language: "japanese", text: card.questionJa });
+      if (card.answerJa) steps.push({ part: "answerJa", language: "japanese", text: card.answerJa });
     }
-    if (speechSettings.listenRepeat && card.answer) steps.push(say("answer", "english", "answer", "a"));
     return steps;
+  }
+
+  async function runSpeechListen(run) {
+    // 端末の読み上げは、止めた直後に始めると出だしが欠けやすいため、少し間を置きます。
+    await waitFor(450);
+    while (run === speechRun && listen.playing) {
+      saveListenPosition();
+      updateMediaSession();
+      const steps = listenSteps(listen.cards[listen.index]);
+      for (; listen.step < steps.length; listen.step += 1) {
+        const step = steps[listen.step];
+        renderListenCard(step.part);
+        if (step.wait) await waitFor(step.wait * 1000);
+        else await speakOnce(step.text, step.language, run);
+        if (run !== speechRun) return;
+      }
+      renderListenCard();
+      await waitFor(4000);
+      if (run !== speechRun) return;
+      listen.step = 0;
+      if (listen.index + 1 < listen.cards.length) listen.index += 1;
+      else if (speechSettings.listenLoop) listen.index = 0;
+      else return finishListening();
+    }
   }
 
   function renderListenCard(part = "") {
@@ -735,56 +854,19 @@
     document.getElementById("listen-card").innerHTML = `<div class="question-label">${card.no} · ${escapeHtml(card.category)}</div><p class="practice-title">${escapeHtml(card.title)}</p>${line("question", `相手（${escapeHtml(card.partner || "—")}）`, card.question, card.questionJa)}<div class="listen-think${part === "think" ? " speaking" : ""}">…返答を考える時間…</div>${card.answer ? line("answer", "あなた", card.answer, card.answerJa) : ""}`;
   }
 
-  async function runListen(run) {
-    // 録音ファイルがあるときは、間（ま）も無音の録音として流します。音が途切れないので、画面を消しても止まりません。
-    const useFiles = hasAudioFiles();
-    const pause = (seconds) => (useFiles ? playClip(silenceFile(seconds), run).catch(() => waitFor(seconds * 1000)) : waitFor(seconds * 1000));
-    // 端末の読み上げは、止めた直後に始めると出だしが欠けやすいため、少し間を置きます。
-    if (!useFiles) await waitFor(450);
-    while (run === speechRun && listen.playing) {
-      saveListenPosition();
-      updateMediaSession();
-      const steps = listenSteps(listen.cards[listen.index]);
-      for (; listen.step < steps.length; listen.step += 1) {
-        const step = steps[listen.step];
-        renderListenCard(step.part);
-        if (step.wait) await pause(step.wait);
-        else if (step.clip) await playClip(step.clip, run).catch(() => speakOnce(step.text, step.language, run));
-        else await speakOnce(step.text, step.language, run);
-        if (run !== speechRun) return;
-      }
-      renderListenCard();
-      await pause(speechSettings.listenGap);
-      if (run !== speechRun) return;
-      listen.step = 0;
-      if (listen.index + 1 < listen.cards.length) listen.index += 1;
-      else if (speechSettings.listenLoop) listen.index = 0;
-      else {
-        listen.playing = false;
-        releaseScreen();
-        updateMediaSession();
-        clearListenPosition();
-        renderListenCard();
-        showToast("最後のカードまで聞き終わりました");
-        return;
-      }
-    }
-  }
-
   function playListen() {
     stopSpeech();
-    // 押した瞬間に、録音の再生と端末の読み上げの両方を「再生してよい」状態にしておきます（iPhone対策）。
-    unlockPlayer();
+    if (listen.mode === "track") return playTrack();
+    // 端末の読み上げは少し後に始めるため、押した瞬間に無音の読み上げを1回入れて再生を許可させます（iPhone対策）。
     try {
       const primer = new SpeechSynthesisUtterance(" ");
       primer.volume = 0;
       window.speechSynthesis.speak(primer);
     } catch (_) { /* 読み上げ未対応の端末では何もしません */ }
-    // 録音がないカードは端末の読み上げで流れ、画面が消えると止まるため、録音がそろうまでは画面をつけたままにします。
-    if (listen.cards.some((card) => !clipFile(card, "q") || !clipFile(card, "a"))) keepScreenOn();
+    keepScreenOn(); // 端末の読み上げは画面が消えると止まるため、画面をつけたままにします
     listen.playing = true;
     updateMediaSession();
-    runListen(speechRun);
+    runSpeechListen(speechRun);
   }
 
   // ロック画面やイヤホンのボタンに、今のカード名を出し、再生・一時停止・次へ・前へを効くようにします。
@@ -800,7 +882,7 @@
   function bindMediaSession() {
     if (!("mediaSession" in navigator)) return;
     const actions = {
-      play: () => { if (currentScreen === "listen-screen" && listen.cards.length && !listen.playing) playListen(); },
+      play: () => { if (listen.cards.length && !listen.playing) playListen(); },
       pause: () => { if (listen.playing) pauseListen(); else stopSpeech(); },
       nexttrack: () => { if (listen.cards.length) skipListen(1); },
       previoustrack: () => { if (listen.cards.length) skipListen(-1); }
@@ -812,6 +894,7 @@
 
   function pauseListen() {
     listen.playing = false;
+    if (listen.mode === "track") trackPlayer.pause();
     stopSpeech();
     releaseScreen();
     updateMediaSession();
@@ -819,19 +902,32 @@
     renderListenCard();
   }
 
-  function startListening(cards, back, index = 0) {
+  // 録音済みのカードがあれば録音の1本で流し、録音がまだのカードは飛ばします。録音が1枚もなければ端末の読み上げで流します。
+  function startListening(cards, back, index = 0, countAsSession = true) {
     if (!cards.length) return;
+    const recorded = cards.filter((card) => segmentOf(card));
+    const mode = recorded.length ? "track" : "speech";
+    const list = mode === "track" ? recorded : cards;
+    // 指定のカードが録音前なら、その次にある録音済みのカードから始めます
+    const startId = cards.slice(Math.min(index, cards.length - 1)).find((card) => list.includes(card))?.id;
+    const startIndex = Math.max(0, list.findIndex((card) => card.id === startId));
     navigate("listen-screen");
-    listen = { cards: [...cards], index: Math.min(index, cards.length - 1), step: 0, playing: false, back };
+    listen = { cards: list, source: [...cards], index: startIndex, step: 0, part: "", playing: false, back, mode };
+    if (mode === "track" && recorded.length < cards.length) showToast(`録音がまだの${cards.length - recorded.length}枚は飛ばして流します`);
     renderListenCard();
     playListen();
-    recordSession();
+    if (countAsSession) recordSession();
   }
 
   function skipListen(step) {
     const total = listen.cards.length;
     listen.index = (listen.index + step + total) % total;
     listen.step = 0;
+    if (listen.mode === "track") {
+      seekTrack(segmentOf(listen.cards[listen.index]).start);
+      listenCardChanged();
+      return;
+    }
     saveListenPosition();
     if (listen.playing) playListen();
     else renderListenCard();
@@ -904,27 +1000,41 @@
 
   function bindListening() {
     document.getElementById("home-listen-button").addEventListener("click", () => {
-      const shuffle = (list) => [...list].sort(() => Math.random() - 0.5);
       const cards = getCards();
       const todo = cards.filter((card) => !hasMark(card.id, "done"));
-      startListening(shuffle(todo.length ? todo : cards), "home-screen");
+      startListening(todo.length ? todo : cards, "home-screen");
     });
     document.getElementById("library-listen-button").addEventListener("click", () => startListening(libraryCards, "library-screen"));
     document.getElementById("home-resume-button").addEventListener("click", () => {
       const saved = readListenPosition();
       if (saved) startListening(saved.cards, saved.back, saved.index);
     });
-    document.getElementById("listen-gap").addEventListener("change", (event) => { speechSettings.listenGap = Number(event.target.value); saveSpeechSettings(); });
     document.getElementById("listen-toggle").addEventListener("click", () => (listen.playing ? pauseListen() : playListen()));
     document.getElementById("listen-prev").addEventListener("click", () => skipListen(-1));
     document.getElementById("listen-next").addEventListener("click", () => skipListen(1));
-    document.getElementById("listen-think").addEventListener("change", (event) => { speechSettings.listenThink = Number(event.target.value); saveSpeechSettings(); });
-    document.getElementById("listen-rate").addEventListener("change", (event) => { speechSettings.rate = Number(event.target.value); saveSpeechSettings(); });
-    [["listen-japanese", "listenJapanese"], ["listen-repeat", "listenRepeat"], ["listen-loop", "listenLoop"]].forEach(([id, key]) => document.getElementById(id).addEventListener("change", (event) => { speechSettings[key] = event.target.checked; saveSpeechSettings(); }));
+    document.getElementById("listen-rate").addEventListener("change", (event) => {
+      speechSettings.rate = Number(event.target.value);
+      trackPlayer.playbackRate = speechSettings.rate;
+      saveSpeechSettings();
+    });
+    document.getElementById("listen-loop").addEventListener("change", (event) => { speechSettings.listenLoop = event.target.checked; saveSpeechSettings(); });
+    // 日本語訳あり／なしは別の1本なので、切り替えたら今のカードから聞き直します。
+    document.getElementById("listen-japanese").addEventListener("change", (event) => {
+      speechSettings.listenJapanese = event.target.checked;
+      saveSpeechSettings();
+      if (currentScreen === "listen-screen" && listen.cards.length) {
+        const current = listen.cards[listen.index];
+        const wasPlaying = listen.playing;
+        pauseListen();
+        startListening(listen.source, listen.back, Math.max(0, listen.source.findIndex((card) => card.id === current.id)), false);
+        if (!wasPlaying) pauseListen();
+      }
+    });
     // 画面が消えて再生が止まっていた場合は、画面を戻したときに今の部分から再開します。
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState !== "visible" || currentScreen !== "listen-screen" || !listen.playing) return;
-      if (player.paused && !window.speechSynthesis?.speaking) playListen();
+      if (listen.mode === "track") return syncTrack();
+      if (!window.speechSynthesis?.speaking) playListen();
     });
     bindScreenGuard();
     bindMediaSession();
@@ -1113,7 +1223,7 @@
   window.addEventListener("beforeinstallprompt", (event) => { event.preventDefault(); installPrompt = event; document.getElementById("install-button").hidden = false; });
   document.getElementById("install-button").addEventListener("click", async () => { if (!installPrompt) return; installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; document.getElementById("install-button").hidden = true; });
   applyFontSize(readFontSize());
-  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js?v=dc4").catch(() => {});
+  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js?v=dc5").catch(() => {});
   if ("speechSynthesis" in window) { window.speechSynthesis.addEventListener("voiceschanged", refreshVoiceOptions); refreshVoiceOptions(); }
   renderCategoryControls();
   renderStats();

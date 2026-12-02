@@ -12,6 +12,9 @@
 - ファイル名に文章から計算した番号（ハッシュ）を入れています。文章を直すと番号が変わるので、
   直したカードの音声だけが作り直されます。アプリ側も同じ計算をして、文章と合わない古い音声は使いません。
 - 最後に audio-files.js（アプリが「どの音声があるか」を知るための一覧）を書き出し、使われなくなった古い音声を消します。
+- さらに、録音済みの全カードを1本につなげた「連続ヒヤリング用の音声（トラック）」を作り、audio-tracks.js に
+  各カードが何秒目から始まるかを書き出します。iPhoneは自動で次の音を鳴らし始めるのを嫌うため、
+  連続ヒヤリングではこの1本を流し続け、カードの切り替えは再生位置を動かすだけで行います。
 - APIキーは GEMINI_API_KEY 環境変数で渡します。クラウド環境でキーが通信時に自動で付く場合は不要です。
 - 変換には ffmpeg が必要です。
 """
@@ -29,6 +32,13 @@ import requests
 ROOT = Path(__file__).resolve().parent.parent
 AUDIO_DIR = ROOT / "audio"
 LIST_FILE = ROOT / "audio-files.js"
+TRACK_FILE = ROOT / "audio-tracks.js"
+SAMPLE_RATE = 24000
+# 連続ヒヤリング用トラックの並び方（数字は無音の秒数）。en＝英語のみ、ja＝日本語訳つき。
+TRACK_LAYOUTS = {
+    "en": [("question", "q"), ("think", 3.0), ("answer", "a"), ("gap", 4.0)],
+    "ja": [("question", "q"), ("think", 3.0), ("answer", "a"), ("gap", 1.0), ("questionJa", "qja"), ("gap", 1.0), ("answerJa", "aja"), ("gap", 4.0)],
+}
 API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 DEFAULT_MODEL = "gemini-3.8-flash-tts"
 # 相手のセリフと自分の返答で声を変えて、会話として聞き分けやすくします。
@@ -96,6 +106,55 @@ def pcm_to_mp3(pcm: bytes, path: Path):
         input=pcm, check=True)
 
 
+def decode(path: Path) -> bytes:
+    return subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(path), "-f", "s16le", "-ar", str(SAMPLE_RATE), "-ac", "1", "-"],
+                          check=True, capture_output=True).stdout
+
+
+def build_tracks(cards, files):
+    """録音済みのカードを1本の音声につなげ、各カードの開始・終了の秒数を audio-tracks.js に書き出します。"""
+    clip_names = {}
+    for name in files:
+        card_id, part, _ = name.rsplit("-", 2)
+        clip_names[(card_id, part)] = name
+    tracks = {}
+    keep = set()
+    for variant, layout in TRACK_LAYOUTS.items():
+        pcm = bytearray()
+        segments = []
+        used = []
+        for card in cards:
+            needed = [clip_names.get((card["id"], part)) for _, part in layout if isinstance(part, str)]
+            if not all(name and (AUDIO_DIR / name).exists() for name in needed):
+                continue
+            start = len(pcm) / 2 / SAMPLE_RATE
+            parts = []
+            for label, item in layout:
+                begin = len(pcm) / 2 / SAMPLE_RATE
+                if isinstance(item, str):
+                    name = clip_names[(card["id"], item)]
+                    used.append(name)
+                    pcm += decode(AUDIO_DIR / name)
+                else:
+                    pcm += b"\x00\x00" * int(SAMPLE_RATE * item)
+                if label != "gap":
+                    parts.append([label, round(begin, 3), round(len(pcm) / 2 / SAMPLE_RATE, 3)])
+            segments.append({"id": card["id"], "start": round(start, 3), "end": round(len(pcm) / 2 / SAMPLE_RATE, 3), "parts": parts})
+        if not segments:
+            continue
+        name = f"track-{variant}-{text_hash('|'.join(used) + repr(layout))}.mp3"
+        keep.add(name)
+        if not (AUDIO_DIR / name).exists():
+            print(f"  連続ヒヤリング用の音声を作成: {name}（{len(segments)} 枚）", flush=True)
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "s16le", "-ar", str(SAMPLE_RATE), "-ac", "1", "-i", "-",
+                            "-codec:a", "libmp3lame", "-b:a", "32k", str(AUDIO_DIR / name)], input=bytes(pcm), check=True)
+        tracks[variant] = {"file": f"audio/{name}", "cards": segments}
+    TRACK_FILE.write_text(
+        "/* 自動生成（tools/generate_audio.py）。連続ヒヤリング用の音声と、各カードの開始・終了の秒数です。手で編集しないでください。 */\n"
+        f"window.AUDIO_TRACKS = {json.dumps(tracks, ensure_ascii=False, separators=(',', ':'))};\n", encoding="utf-8")
+    return keep
+
+
 def make_silence():
     for seconds in SILENCE_SECONDS:
         path = AUDIO_DIR / f"silence-{seconds}.mp3"
@@ -109,29 +168,34 @@ def main():
     parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--limit", type=int, default=0, help="今回作る最大数（0は制限なし）")
+    parser.add_argument("--tracks-only", action="store_true", help="音声は作らず、連続ヒヤリング用の音声だけ作り直す")
     args = parser.parse_args()
 
     AUDIO_DIR.mkdir(exist_ok=True)
-    files = wanted_files(load_cards())
+    cards = load_cards()
+    files = wanted_files(cards)
     # 英語（q, a）を先に、日本語訳（qja, aja）を後に作ります。上限で途中で止まっても、大事な英語からそろいます。
     order = lambda name: (name.rsplit("-", 2)[-2].endswith("ja"), name)
     missing = [name for name in sorted(files, key=order) if not (AUDIO_DIR / name).exists()]
     print(f"必要な音声: {len(files)} 件 / これから作る: {len(missing)} 件")
     if args.dry_run:
         return
+    if args.tracks_only:
+        args.limit = -1
     make_silence()
     api_key = os.environ.get("GEMINI_API_KEY", "set-by-proxy")
     try:
-        for number, name in enumerate(missing[: args.limit or None], 1):
+        for number, name in enumerate(missing[: 0 if args.limit < 0 else (args.limit or None)], 1):
             text, voice = files[name]
             print(f"  [{number}/{len(missing)}] {name}", flush=True)
             pcm_to_mp3(synthesize(text, voice, args.model, api_key), AUDIO_DIR / name)
     except DailyLimitReached:
         print("今日作れる上限に達しました。ここまでの分を保存します。残りは明日以降にもう一度実行してください。")
 
-    # 使われなくなった古い音声を消し、アプリ用の一覧を書き出します。
+    # 連続ヒヤリング用の1本の音声を作り直し、使われなくなった古い音声を消して、アプリ用の一覧を書き出します。
+    tracks = build_tracks(cards, files)
     for path in AUDIO_DIR.glob("*.mp3"):
-        if path.name not in files and not path.name.startswith("silence-"):
+        if path.name not in files and path.name not in tracks and not path.name.startswith("silence-"):
             path.unlink()
     available = sorted(name for name in files if (AUDIO_DIR / name).exists())
     LIST_FILE.write_text(
