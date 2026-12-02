@@ -19,8 +19,10 @@
 - 変換には ffmpeg が必要です。
 """
 import argparse
+import array
 import base64
 import json
+import math
 import os
 import subprocess
 import sys
@@ -34,6 +36,7 @@ AUDIO_DIR = ROOT / "audio"
 LIST_FILE = ROOT / "audio-files.js"
 TRACK_FILE = ROOT / "audio-tracks.js"
 SAMPLE_RATE = 24000
+TRACK_VERSION = 2  # トラックの作り方を変えたら上げる（ファイル名が変わり、端末の古い音声が使われなくなります）
 # 連続ヒヤリング用トラックの並び方（数字は無音の秒数）。en＝英語のみ、ja＝日本語訳つき。
 TRACK_LAYOUTS = {
     "en": [("question", "q"), ("think", 3.0), ("answer", "a"), ("gap", 4.0)],
@@ -98,12 +101,52 @@ def synthesize(text, voice, model, api_key):
     raise RuntimeError("再試行しても音声を作れませんでした")
 
 
+def trim_tail_noise(pcm: bytes) -> bytes:
+    """Gemini の音声の最後に付く、約0.2秒の「ザッ」という雑音を取り除きます。
+
+    話し終わり → 短い無音 → 大きくてザラザラした短い音（雑音）、という形のときだけ切り取ります。
+    言葉の最後を誤って切らないよう、音が大きく（平均の強さ 6000 以上）、雑音らしい（音の向きが細かく変わる）
+    0.35 秒以内の部分に限ります。
+    """
+    samples = array.array("h")
+    samples.frombytes(pcm[: len(pcm) // 2 * 2])
+    frame = int(0.02 * SAMPLE_RATE)
+
+    def stats(start):
+        chunk = samples[start:start + frame]
+        if not chunk:
+            return 0.0, 0.0
+        rms = math.sqrt(sum(value * value for value in chunk) / len(chunk))
+        crossings = sum(1 for index in range(1, len(chunk)) if (chunk[index - 1] < 0) != (chunk[index] < 0)) / len(chunk)
+        return rms, crossings
+
+    end = len(samples)
+    while end > frame and stats(end - frame)[0] < 30:  # 最後の無音（付け足した分）は飛ばす
+        end -= frame
+    position, quiet = end, 0
+    while position > frame and end - position < int(0.6 * SAMPLE_RATE):
+        position -= frame
+        quiet = quiet + 1 if stats(position)[0] < 300 else 0
+        if quiet >= 3:
+            break
+    if quiet < 3:
+        return pcm
+    cut = position + quiet * frame
+    burst = [stats(index) for index in range(cut, end - frame + 1, frame)]
+    loud = [rms for rms, _ in burst if rms >= 300]
+    if not burst or (end - cut) > int(0.35 * SAMPLE_RATE) or not loud:
+        return pcm
+    if sum(loud) / len(loud) < 6000 or sum(cross for _, cross in burst) / len(burst) < 0.2:
+        return pcm
+    return samples[:cut].tobytes() + b"\x00\x00" * (len(samples) - cut)
+
+
 def pcm_to_mp3(pcm: bytes, path: Path):
     # 先頭に0.3秒の無音を入れて、イヤホンが鳴り始めるまでに出だしが欠けないようにします。
     subprocess.run(
         ["ffmpeg", "-loglevel", "error", "-y", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", "-",
          "-af", "adelay=300,apad=pad_dur=0.15", "-codec:a", "libmp3lame", "-b:a", "48k", str(path)],
-        input=pcm, check=True)
+        input=trim_tail_noise(pcm), check=True)
 
 
 def decode(path: Path) -> bytes:
@@ -142,7 +185,7 @@ def build_tracks(cards, files):
             segments.append({"id": card["id"], "start": round(start, 3), "end": round(len(pcm) / 2 / SAMPLE_RATE, 3), "parts": parts})
         if not segments:
             continue
-        name = f"track-{variant}-{text_hash('|'.join(used) + repr(layout))}.mp3"
+        name = f"track-{variant}-{text_hash('|'.join(used) + repr(layout) + str(TRACK_VERSION))}.mp3"
         keep.add(name)
         if not (AUDIO_DIR / name).exists():
             print(f"  連続ヒヤリング用の音声を作成: {name}（{len(segments)} 枚）", flush=True)

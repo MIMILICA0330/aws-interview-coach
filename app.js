@@ -440,7 +440,8 @@
   // tools/generate_audio.py で作った音声があるカードは、それを再生します。
   // （出だしが欠けず、連続ヒヤリングでは画面を消しても続けて聞けます）
   // 音声がないカード（自分で追加したカードなど）は、端末の読み上げ音声で再生します。
-  const AUDIO_CACHE = "dc-english-audio-v1";
+  const AUDIO_CACHE = "dc-english-audio-v2"; // 音声を作り直したら番号を上げる（端末の古い音声を捨てます）
+  if ("caches" in window) caches.keys().then((keys) => keys.filter((key) => key.startsWith("dc-english-audio-") && key !== AUDIO_CACHE).forEach((key) => caches.delete(key))).catch(() => {});
   const AUDIO_FIELDS = { q: "question", a: "answer", qja: "questionJa", aja: "answerJa" };
   const SILENCE_SECONDS = [1, 2, 3, 5, 8];
   const audioFiles = new Set(window.AUDIO_FILES || []);
@@ -1223,7 +1224,7 @@
   window.addEventListener("beforeinstallprompt", (event) => { event.preventDefault(); installPrompt = event; document.getElementById("install-button").hidden = false; });
   document.getElementById("install-button").addEventListener("click", async () => { if (!installPrompt) return; installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; document.getElementById("install-button").hidden = true; });
   applyFontSize(readFontSize());
-  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js?v=dc5").catch(() => {});
+  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js?v=dc6").catch(() => {});
   if ("speechSynthesis" in window) { window.speechSynthesis.addEventListener("voiceschanged", refreshVoiceOptions); refreshVoiceOptions(); }
   renderCategoryControls();
   renderStats();
