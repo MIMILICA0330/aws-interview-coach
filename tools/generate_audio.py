@@ -36,7 +36,7 @@ AUDIO_DIR = ROOT / "audio"
 LIST_FILE = ROOT / "audio-files.js"
 TRACK_FILE = ROOT / "audio-tracks.js"
 SAMPLE_RATE = 24000
-TRACK_VERSION = 2  # トラックの作り方を変えたら上げる（ファイル名が変わり、端末の古い音声が使われなくなります）
+TRACK_VERSION = 3  # トラックの作り方を変えたら上げる（ファイル名が変わり、端末の古い音声が使われなくなります）
 # 連続ヒヤリング用トラックの並び方（数字は無音の秒数）。en＝英語のみ、ja＝日本語訳つき。
 TRACK_LAYOUTS = {
     "en": [("question", "q"), ("think", 3.0), ("answer", "a"), ("gap", 4.0)],
@@ -146,7 +146,14 @@ def pcm_to_mp3(pcm: bytes, path: Path):
     subprocess.run(
         ["ffmpeg", "-loglevel", "error", "-y", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", "-",
          "-af", "adelay=300,apad=pad_dur=0.15", "-codec:a", "libmp3lame", "-b:a", "48k", str(path)],
-        input=trim_tail_noise(pcm), check=True)
+        input=pcm, check=True)
+    # 最後の雑音は、Gemini から届いたままの音では見分けにくく、MP3にした後の音なら確実に見分けられます。
+    # そのため、いったんMP3にしてから雑音を切り取り、切り取った場合だけ保存し直します。
+    decoded = decode(path)
+    cleaned = trim_tail_noise(decoded)
+    if cleaned != decoded:
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "s16le", "-ar", str(SAMPLE_RATE), "-ac", "1", "-i", "-",
+                        "-codec:a", "libmp3lame", "-b:a", "48k", str(path)], input=cleaned, check=True)
 
 
 def decode(path: Path) -> bytes:
