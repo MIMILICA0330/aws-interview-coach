@@ -6,7 +6,7 @@
   const SPEECH_KEY = "aws-interview-coach-speech-settings";
   const FONT_SIZE_KEY = "aws-interview-coach-font-size";
   const RELOAD_NOTICE_KEY = "dc-english-reloaded-for-new-audio";
-  const APP_VERSION = "2026-12-06b"; // 設定画面に表示する版。更新のたびに変えます
+  const APP_VERSION = "2026-12-06c"; // 設定画面に表示する版。更新のたびに変えます
   const LOADED_AT = Date.now();
   const LISTEN_KEY = "dc-english-listen-position"; // 連続ヒヤリングの続きの場所（この端末に保存）
   const MARKS_KEY = "dc-english-card-marks"; // ★お気に入り・✓覚えた の記録（この端末に保存）

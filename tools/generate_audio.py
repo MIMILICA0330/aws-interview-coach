@@ -37,7 +37,9 @@ AUDIO_DIR = ROOT / "audio"
 LIST_FILE = ROOT / "audio-files.js"
 TRACK_FILE = ROOT / "audio-tracks.js"
 SAMPLE_RATE = 24000
-TRACK_VERSION = 3  # トラックの作り方を変えたら上げる（ファイル名が変わり、端末の古い音声が使われなくなります）
+TRACK_VERSION = 4
+KEEPALIVE_HZ = 30          # 無音を埋める重低音の高さ（人の耳ではほぼ聞こえない低さ）
+KEEPALIVE_AMPLITUDE = 80   # その大きさ（最大 32767 に対して 80 ＝ 約 -52dB）  # トラックの作り方を変えたら上げる（ファイル名が変わり、端末の古い音声が使われなくなります）
 # 連続ヒヤリング用トラックの並び方（数字は無音の秒数）。en＝英語のみ、ja＝日本語訳つき。
 TRACK_LAYOUTS = {
     "en": [("question", "q"), ("think", 3.0), ("answer", "a"), ("gap", 4.0)],
@@ -197,7 +199,11 @@ def build_tracks(cards, files):
         keep.add(name)
         if not (AUDIO_DIR / name).exists():
             print(f"  連続ヒヤリング用の音声を作成: {name}（{len(segments)} 枚）", flush=True)
+            # 有線イヤホンの変換アダプター等は、完全な無音が続くと音の出口を休ませ、次の言葉の頭が欠けます。
+            # 人の耳ではまず聞こえない 30Hz の重低音（-52dB）を全体に薄く敷き、完全な無音をなくします。
             subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "s16le", "-ar", str(SAMPLE_RATE), "-ac", "1", "-i", "-",
+                            "-f", "lavfi", "-i", f"sine=frequency={KEEPALIVE_HZ}:sample_rate={SAMPLE_RATE}",
+                            "-filter_complex", f"[1:a]volume={KEEPALIVE_AMPLITUDE / 4096:.5f}[tone];[0:a][tone]amix=inputs=2:duration=first:normalize=0",
                             "-codec:a", "libmp3lame", "-b:a", "32k", str(AUDIO_DIR / name)], input=bytes(pcm), check=True)
         tracks[variant] = {"file": f"audio/{name}", "cards": segments}
     TRACK_FILE.write_text(
