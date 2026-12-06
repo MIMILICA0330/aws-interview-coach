@@ -6,6 +6,8 @@
   const SPEECH_KEY = "aws-interview-coach-speech-settings";
   const FONT_SIZE_KEY = "aws-interview-coach-font-size";
   const RELOAD_NOTICE_KEY = "dc-english-reloaded-for-new-audio";
+  const APP_VERSION = "2026-12-06b"; // 設定画面に表示する版。更新のたびに変えます
+  const LOADED_AT = Date.now();
   const LISTEN_KEY = "dc-english-listen-position"; // 連続ヒヤリングの続きの場所（この端末に保存）
   const MARKS_KEY = "dc-english-card-marks"; // ★お気に入り・✓覚えた の記録（この端末に保存）
   const PRACTICE_SIZE = 5; // 「今日の練習」で出すカードの枚数
@@ -1253,13 +1255,23 @@
   window.addEventListener("beforeinstallprompt", (event) => { event.preventDefault(); installPrompt = event; document.getElementById("install-button").hidden = false; });
   document.getElementById("install-button").addEventListener("click", async () => { if (!installPrompt) return; installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; document.getElementById("install-button").hidden = true; });
   applyFontSize(readFontSize());
+  const versionLabel = document.getElementById("app-version");
+  if (versionLabel) versionLabel.textContent = `アプリの版：${APP_VERSION}`;
+  // 開いたまま長時間たったタブは、毎日更新される音声やカードと食い違うことがあります。
+  // 3時間以上たってから画面に戻ったときは、再生中でなければ自動で最新の内容に読み込み直します。
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible" || Date.now() - LOADED_AT < 3 * 60 * 60 * 1000) return;
+    if (listen.playing || activeSpeechBlock || mediaRecorder) return;
+    if (listen.cards.length) saveListenPosition();
+    location.reload();
+  });
   try {
     if (sessionStorage.getItem(RELOAD_NOTICE_KEY)) {
       sessionStorage.removeItem(RELOAD_NOTICE_KEY);
       window.setTimeout(() => showToast("音声が新しくなっていたので読み込み直しました。「続きから聞く」で再生してください"), 600);
     }
   } catch (_) { /* 表示できなくても問題ありません */ }
-  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js?v=dc7").catch(() => {});
+  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js?v=dc8").catch(() => {});
   if ("speechSynthesis" in window) { window.speechSynthesis.addEventListener("voiceschanged", refreshVoiceOptions); refreshVoiceOptions(); }
   renderCategoryControls();
   renderStats();
