@@ -5,6 +5,7 @@
   const PROGRESS_KEY = "aws-interview-coach-progress";
   const SPEECH_KEY = "aws-interview-coach-speech-settings";
   const FONT_SIZE_KEY = "aws-interview-coach-font-size";
+  const RELOAD_NOTICE_KEY = "dc-english-reloaded-for-new-audio";
   const LISTEN_KEY = "dc-english-listen-position"; // 連続ヒヤリングの続きの場所（この端末に保存）
   const MARKS_KEY = "dc-english-card-marks"; // ★お気に入り・✓覚えた の記録（この端末に保存）
   const PRACTICE_SIZE = 5; // 「今日の練習」で出すカードの枚数
@@ -777,6 +778,38 @@
     listenCardChanged();
   });
   // イヤホンが外れたときなど、iPhoneが自分で一時停止した場合も画面の表示を合わせます。
+  // 音声ファイルが読み込めなかったとき（ファイルが見つからない等）も、同じ立て直しを行います。
+  trackPlayer.addEventListener("error", () => {
+    if (listen.mode === "track" && listen.playing) recoverFromTrackFailure(trackPlayer.error);
+  });
+
+  // 連続ヒヤリング用の音声は毎日作り直され、古いファイルはやがて消えます。
+  // 開いたままの画面が古いファイルを探して失敗した場合は、最新の内容に読み込み直します。
+  // 聞いていた場所は保存済みなので、読み込み直したあと「続きから聞く」で再開できます。
+  let recovering = false;
+  async function recoverFromTrackFailure(error) {
+    listen.playing = false;
+    renderListenCard();
+    updateMediaSession();
+    if (recovering) return;
+    recovering = true;
+    const current = listenTrack()?.file || "";
+    let changed = false;
+    try {
+      const latest = await (await fetch("audio-tracks.js", { cache: "no-store" })).text();
+      changed = Boolean(current) && !latest.includes(current);
+    } catch (_) { /* 通信できないときは判断できません */ }
+    recovering = false;
+    if (changed) {
+      saveListenPosition();
+      try { sessionStorage.setItem(RELOAD_NOTICE_KEY, "1"); } catch (_) { /* 保存できなくても読み込み直します */ }
+      location.reload();
+      return;
+    }
+    const kind = error?.name || (error?.code ? `コード${error.code}` : "不明");
+    showToast(`再生できませんでした（${kind}）。電波の良い場所で、もう一度「▶ 再生」を押してください`);
+  }
+
   trackPlayer.addEventListener("pause", () => {
     if (listen.mode !== "track" || !listen.playing || trackPlayer.ended) return;
     listen.playing = false;
@@ -797,11 +830,7 @@
     trackPlayer.defaultPlaybackRate = speechSettings.rate;
     trackPlayer.playbackRate = speechSettings.rate;
     listen.playing = true;
-    trackPlayer.play().catch(() => {
-      listen.playing = false;
-      renderListenCard();
-      showToast("再生できませんでした。もう一度「▶ 再生」を押してください");
-    });
+    trackPlayer.play().catch((error) => recoverFromTrackFailure(error));
     updateMediaSession();
     renderListenCard();
   }
@@ -1224,7 +1253,13 @@
   window.addEventListener("beforeinstallprompt", (event) => { event.preventDefault(); installPrompt = event; document.getElementById("install-button").hidden = false; });
   document.getElementById("install-button").addEventListener("click", async () => { if (!installPrompt) return; installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; document.getElementById("install-button").hidden = true; });
   applyFontSize(readFontSize());
-  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js?v=dc6").catch(() => {});
+  try {
+    if (sessionStorage.getItem(RELOAD_NOTICE_KEY)) {
+      sessionStorage.removeItem(RELOAD_NOTICE_KEY);
+      window.setTimeout(() => showToast("音声が新しくなっていたので読み込み直しました。「続きから聞く」で再生してください"), 600);
+    }
+  } catch (_) { /* 表示できなくても問題ありません */ }
+  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js?v=dc7").catch(() => {});
   if ("speechSynthesis" in window) { window.speechSynthesis.addEventListener("voiceschanged", refreshVoiceOptions); refreshVoiceOptions(); }
   renderCategoryControls();
   renderStats();

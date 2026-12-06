@@ -23,6 +23,7 @@ import array
 import base64
 import json
 import math
+import re
 import os
 import subprocess
 import sys
@@ -243,7 +244,9 @@ def main():
         print("今日作れる上限に達しました。ここまでの分を保存します。残りは明日以降にもう一度実行してください。")
 
     # 連続ヒヤリング用の1本の音声を作り直し、使われなくなった古い音声を消して、アプリ用の一覧を書き出します。
-    tracks = build_tracks(cards, files)
+    # 開いたままの画面が前日の音声を探しても失敗しないよう、ひとつ前の版の音声は1回分残しておきます。
+    previous = set(re.findall(r"track-(?:en|ja)-[0-9a-f]{8}\.mp3", TRACK_FILE.read_text(encoding="utf-8"))) if TRACK_FILE.exists() else set()
+    tracks = build_tracks(cards, files) | previous
     for path in AUDIO_DIR.glob("*.mp3"):
         if path.name not in files and path.name not in tracks and not path.name.startswith("silence-"):
             path.unlink()
