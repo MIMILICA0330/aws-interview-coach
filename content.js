@@ -15,7 +15,7 @@
  *
  * 機密情報（施設名・社内システム名など）は入れず、一般的な用語だけにしています。
  */
-window.CATEGORIES = ["パーツ払い出し", "入荷・検品", "出荷・RMA", "在庫管理", "朝礼・引き継ぎ", "聞き返し・確認", "安全・セキュリティ", "メトリクス改善", "SOP改善", "資産トラッキング", "新規構築の支援", "緊急部品対応", "在庫最適化", "セキュリティ対応", "ベンダー・他拠点", "安全衛生", "チケット処理", "週次メトリクス会議", "7S活動", "サニタイズ", "ラックインストール", "レッドゾーン入退出・持ち出し"];
+window.CATEGORIES = ["パーツ払い出し", "入荷・検品", "出荷・RMA", "在庫管理", "朝礼・引き継ぎ", "聞き返し・確認", "安全・セキュリティ", "メトリクス改善", "SOP改善", "資産トラッキング", "新規構築の支援", "緊急部品対応", "在庫最適化", "セキュリティ対応", "ベンダー・他拠点", "安全衛生", "チケット処理", "週次メトリクス会議", "7S活動", "サニタイズ", "ラックインストール", "レッドゾーン入退出・持ち出し", "BBU搬入（ストックルーム）"];
 
 window.DEFAULT_CARDS = [
   // ── パーツ払い出し ─────────────────────────────
@@ -2285,5 +2285,174 @@ window.DEFAULT_CARDS = [
     scene: "退出時に、持ち込んだ工具の確認を受ける場面です。",
     tip: "on the way in（入るとき）と on the way out（出るとき）はセットで覚えると便利です。",
     followUps: ["Everything checks out. Thank you.（すべて問題ありません。ありがとうございます）"]
+  },
+  // ── BBU搬入（ストックルーム） ─────────────────────────────
+  {
+    id: "bbu-schedule-delivery",
+    title: "搬入の日時を決める",
+    category: "BBU搬入（ストックルーム）",
+    partner: "BBUサプライヤー（電話）",
+    question: "We'd like to deliver the BBUs next Tuesday. Does that work for you?",
+    questionJa: "来週の火曜日にBBUを納品したいのですが、ご都合はいかがですか？",
+    answer: "Tuesday works. Could you arrive between 10 and 12? I need to register your visit with the colocation site in advance.",
+    answerJa: "火曜日で大丈夫です。10時から12時の間に来ていただけますか？コロケーション施設に、事前に入館の登録をする必要があるんです。",
+    keyPhrases: ["Could you arrive between 10 and 12?", "register your visit with the colocation site in advance"],
+    scene: "BBU（サーバー用の予備バッテリー）のサプライヤーと、搬入の日時を決める場面です。",
+    tip: "colocation site（コロケーション施設）は、建物を別の会社が運営している施設のこと。入館には事前登録が必要、という流れを伝えます。",
+    followUps: ["Sure, we'll be there around 10.（はい、10時ごろに伺います）"]
+  },
+  {
+    id: "bbu-visitor-details",
+    title: "入館登録に必要な情報を伝える",
+    category: "BBU搬入（ストックルーム）",
+    partner: "BBUサプライヤー（電話）",
+    question: "What information do you need for the visitor registration?",
+    questionJa: "入館登録には、どんな情報が必要ですか？",
+    answer: "The full names of everyone coming, the company name, and the vehicle's license plate number. Please send them by Friday.",
+    answerJa: "来る方全員の氏名、会社名、それから車両のナンバーです。金曜日までに送ってください。",
+    keyPhrases: ["The full names of everyone coming", "the vehicle's license plate number", "by Friday"],
+    scene: "事前の入館登録に必要な情報を、サプライヤーに伝える場面です。",
+    tip: "license plate number は「車のナンバー」。必要な情報と締め切りをセットで伝えると、登録が間に合います。",
+    followUps: ["Do they need to bring photo ID?（写真付きの身分証は必要ですか？）", "Yes, everyone needs a photo ID.（はい、全員必要です）"]
+  },
+  {
+    id: "bbu-colo-preregister",
+    title: "コロケーション施設に事前申請する",
+    category: "BBU搬入（ストックルーム）",
+    partner: "コロケーション施設の受付",
+    question: "Colocation front desk. How can I help you?",
+    questionJa: "コロケーション施設の受付です。どのようなご用件でしょうか？",
+    answer: "I'd like to pre-register a delivery for next Tuesday. Two people from a battery supplier, arriving around 10 a.m. with one truck.",
+    answerJa: "来週火曜日の納品の事前登録をお願いしたいです。バッテリーのサプライヤーから2名、トラック1台で、午前10時ごろ到着予定です。",
+    keyPhrases: ["pre-register a delivery for next Tuesday", "arriving around 10 a.m. with one truck"],
+    scene: "コロケーション施設の受付に、搬入の事前申請をする場面です。",
+    tip: "pre-register は「事前登録する」。人数・会社・時間・車両を一度に伝えると、やり取りが少なく済みます。",
+    followUps: ["Will they need the loading dock?（荷捌き場は使いますか？）", "Yes, and the freight elevator too.（はい、貨物用エレベーターも使います）"]
+  },
+  {
+    id: "bbu-freight-elevator",
+    title: "貨物用エレベーターを予約する",
+    category: "BBU搬入（ストックルーム）",
+    partner: "コロケーション施設の受付",
+    question: "Do you need the freight elevator for this delivery?",
+    questionJa: "この納品で、貨物用エレベーターは必要ですか？",
+    answer: "Yes, please reserve it from 10 to 11:30. There are four pallets of batteries, and each one weighs about 500 kilograms.",
+    answerJa: "はい、10時から11時半まで予約をお願いします。バッテリーのパレットが4つあり、1つ約500キロあります。",
+    keyPhrases: ["please reserve it from 10 to 11:30", "each one weighs about 500 kilograms"],
+    scene: "重い荷物を運ぶために、貨物用エレベーターを予約する場面です。",
+    tip: "reserve は「予約する」。重さを具体的に伝えると、エレベーターの重量制限の確認もしてもらえます。",
+    followUps: ["The limit is 2,000 kilograms, so take two pallets at a time.（上限は2,000キロなので、2パレットずつ運んでください）"]
+  },
+  {
+    id: "bbu-badge-request",
+    title: "ストックルームに入るバッジを申請する",
+    category: "BBU搬入（ストックルーム）",
+    partner: "リーダー",
+    question: "The supplier needs to go into the stockroom. Do they have access?",
+    questionJa: "サプライヤーがストックルームに入る必要があります。入室の権限はありますか？",
+    answer: "Not yet. I'll submit a temporary badge request today, and I'll escort them the whole time they're inside.",
+    answerJa: "まだありません。今日、一時入館バッジの申請を出します。中にいる間は、私がずっと付き添います。",
+    keyPhrases: ["submit a temporary badge request today", "escort them the whole time"],
+    scene: "サプライヤーがストックルームに入るための、バッジ（入室証）を申請する場面です。",
+    tip: "temporary badge は「一時的な入館証」。申請と付き添いをセットで伝えると、承認されやすくなります。",
+    followUps: ["Good. Make sure it's approved before Tuesday.（いいですね。火曜日より前に承認されるようにしてください）"]
+  },
+  {
+    id: "bbu-badge-not-ready",
+    title: "当日、バッジの承認が間に合っていない",
+    category: "BBU搬入（ストックルーム）",
+    partner: "コロケーション施設の受付",
+    question: "The badge request for your visitors hasn't been approved yet.",
+    questionJa: "来訪者のバッジ申請が、まだ承認されていません。",
+    answer: "Then could they wait in the lobby? I'll call the approver now and get it sorted out.",
+    answerJa: "それでは、ロビーで待ってもらえますか？今すぐ承認者に電話して、解決します。",
+    keyPhrases: ["could they wait in the lobby?", "I'll call the approver now"],
+    scene: "当日、来訪者のバッジ申請がまだ承認されていなかった場面です。",
+    tip: "待ってもらう場所と、自分がすぐに取る対応をセットで伝えます。sort out は「解決する」。",
+    followUps: ["Sure, they can wait here.（はい、ここで待ってもらって大丈夫です）"]
+  },
+  {
+    id: "bbu-arrival",
+    title: "当日、サプライヤーが到着した",
+    category: "BBU搬入（ストックルーム）",
+    partner: "BBUサプライヤー（ドライバー）",
+    question: "Hi, we're here with the battery delivery.",
+    questionJa: "こんにちは、バッテリーの納品に来ました。",
+    answer: "Welcome. Please check in at the security desk with your photo ID first. Your names are on the visitor list.",
+    answerJa: "ようこそ。まず警備受付で、写真付きの身分証を見せて受付してください。お名前は来訪者リストに載っています。",
+    keyPhrases: ["check in at the security desk with your photo ID", "Your names are on the visitor list"],
+    scene: "当日、サプライヤーが到着した場面です。",
+    tip: "事前登録してあることを伝えると、相手も安心して受付できます。",
+    followUps: ["Thanks. Where should we park the truck?（ありがとうございます。トラックはどこに停めればいいですか？）"]
+  },
+  {
+    id: "bbu-floor-protection",
+    title: "養生をお願いする",
+    category: "BBU搬入（ストックルーム）",
+    partner: "BBUサプライヤー",
+    question: "Should we put anything down before we move the pallets in?",
+    questionJa: "パレットを運び込む前に、何か敷いたほうがいいですか？",
+    answer: "Yes, please lay floor protection sheets from the elevator to the stockroom, and cover the door frames as well.",
+    answerJa: "はい、エレベーターからストックルームまで床に養生シートを敷いて、ドア枠も養生してください。",
+    keyPhrases: ["lay floor protection sheets", "cover the door frames as well"],
+    scene: "重い荷物を運ぶ前に、床や壁を傷つけないよう養生をお願いする場面です。",
+    tip: "養生は英語で floor protection（床の保護）。lay は「敷く」、cover は「覆う」です。",
+    followUps: ["No problem. We brought our own sheets.（大丈夫です。自分たちのシートを持ってきました）"]
+  },
+  {
+    id: "bbu-pallet-jack",
+    title: "ハンドフォークで館内を運ぶ",
+    category: "BBU搬入（ストックルーム）",
+    partner: "BBUサプライヤー",
+    question: "Can we use our own pallet jack inside the building?",
+    questionJa: "館内で、自分たちのハンドフォークを使ってもいいですか？",
+    answer: "Yes, but please move slowly and only one pallet at a time. The stockroom floor has a weight limit.",
+    answerJa: "はい、ただゆっくり動かして、1回に1パレットずつにしてください。ストックルームの床には重さの上限があります。",
+    keyPhrases: ["move slowly and only one pallet at a time", "has a weight limit"],
+    scene: "ハンドフォーク（手動でパレットを運ぶ道具）で、館内を運ぶ場面です。",
+    tip: "ハンドフォークは英語で pallet jack。床の耐荷重（weight limit）を理由に伝えると、守ってもらいやすくなります。",
+    followUps: ["Understood. We'll take it slow.（分かりました。ゆっくり運びます）"]
+  },
+  {
+    id: "bbu-lithium-storage",
+    title: "リチウム電池の保管場所を伝える",
+    category: "BBU搬入（ストックルーム）",
+    partner: "BBUサプライヤー",
+    question: "Is there anything special about storing these batteries?",
+    questionJa: "このバッテリーの保管で、何か気をつけることはありますか？",
+    answer: "Yes, they're lithium-ion, so they go in the dedicated battery area, away from heat. Please don't open the boxes.",
+    answerJa: "はい、リチウムイオン電池なので、熱から離れた専用のバッテリー置き場に保管します。箱は開けないでください。",
+    keyPhrases: ["they're lithium-ion", "the dedicated battery area, away from heat"],
+    scene: "BBU（リチウムイオン電池）の保管場所を説明する場面です。",
+    tip: "dedicated は「専用の」。リチウム電池は危険物として扱うので、保管のルールを英語で言えると安心です。",
+    followUps: ["Got it. We'll stack them there.（分かりました。そこに置きます）"]
+  },
+  {
+    id: "bbu-receipt-check",
+    title: "受領サインの前に検品する",
+    category: "BBU搬入（ストックルーム）",
+    partner: "BBUサプライヤー",
+    question: "That's everything. Can you sign the delivery receipt?",
+    questionJa: "これで全部です。受領書にサインをいただけますか？",
+    answer: "Just a moment. Let me count the units and check that the serial numbers match the packing list. Then I'll sign.",
+    answerJa: "少しお待ちください。台数を数えて、シリアル番号が梱包明細と一致するか確認します。そのあとサインします。",
+    keyPhrases: ["count the units", "check that the serial numbers match the packing list"],
+    scene: "搬入が終わり、受領のサインを求められた場面です。",
+    tip: "packing list は「梱包明細（中身の一覧）」。サインは確認してから、が基本です。",
+    followUps: ["Sure, take your time.（どうぞ、ごゆっくり）"]
+  },
+  {
+    id: "bbu-cleanup-exit",
+    title: "養生をはがして退館してもらう",
+    category: "BBU搬入（ストックルーム）",
+    partner: "BBUサプライヤー",
+    question: "We're finished. Is there anything else before we leave?",
+    questionJa: "作業は終わりました。帰る前に、ほかに何かありますか？",
+    answer: "Please remove the floor protection and take the empty pallets with you. Then return your badges at the security desk.",
+    answerJa: "養生をはがして、空のパレットは持ち帰ってください。そのあと警備受付でバッジを返却してください。",
+    keyPhrases: ["remove the floor protection", "take the empty pallets with you", "return your badges"],
+    scene: "搬入が終わり、業者が帰る前の場面です。",
+    tip: "養生の撤去・空パレットの持ち帰り・バッジの返却、の3点を最後にまとめて伝えます。",
+    followUps: ["Will do. Thanks for your help today.（分かりました。今日はありがとうございました）"]
   }
 ];
