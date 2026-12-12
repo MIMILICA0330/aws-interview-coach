@@ -15,7 +15,7 @@
  *
  * 機密情報（施設名・社内システム名など）は入れず、一般的な用語だけにしています。
  */
-window.CATEGORIES = ["パーツ払い出し", "入荷・検品", "出荷・RMA", "在庫管理", "朝礼・引き継ぎ", "聞き返し・確認", "安全・セキュリティ", "メトリクス改善", "SOP改善", "資産トラッキング", "新規構築の支援", "緊急部品対応", "在庫最適化", "セキュリティ対応", "ベンダー・他拠点", "安全衛生", "チケット処理", "週次メトリクス会議", "7S活動", "サニタイズ", "ラックインストール", "レッドゾーン入退出・持ち出し", "BBU搬入（ストックルーム）", "PCセットアップ", "ケーブル配線"];
+window.CATEGORIES = ["パーツ払い出し", "入荷・検品", "出荷・RMA", "在庫管理", "朝礼・引き継ぎ", "聞き返し・確認", "安全・セキュリティ", "メトリクス改善", "SOP改善", "資産トラッキング", "新規構築の支援", "緊急部品対応", "在庫最適化", "セキュリティ対応", "ベンダー・他拠点", "安全衛生", "チケット処理", "週次メトリクス会議", "7S活動", "サニタイズ", "ラックインストール", "レッドゾーン入退出・持ち出し", "BBU搬入（ストックルーム）", "PCセットアップ", "ケーブル配線", "NRTチームとの共同会議"];
 
 window.DEFAULT_CARDS = [
   // ── パーツ払い出し ─────────────────────────────
@@ -2708,5 +2708,146 @@ window.DEFAULT_CARDS = [
     scene: "ケーブルの在庫をまとめて頼まれた場面です（ロジスティクス担当として答えます）。",
     tip: "「今ある数 → 今渡す → 足りない分を発注 → 届く日」の順に伝えると、相手は作業の予定を立てられます。",
     followUps: ["Perfect. I'll start with those twelve.（完璧です。まずその12本で始めます）"]
+  },
+  // ── NRTチームとの共同会議 ─────────────────────────────
+  {
+    id: "nrt-kickoff",
+    title: "共同プロジェクトの最初の会議で自己紹介",
+    category: "NRTチームとの共同会議",
+    partner: "NRTチームのリーダー",
+    question: "Thanks for joining. Could you introduce yourself and your role on this project?",
+    questionJa: "ご参加ありがとうございます。自己紹介と、このプロジェクトでの役割を教えていただけますか？",
+    answer: "Sure. I'm in logistics at our site. On this project, I'll focus on aligning our receiving and shipping SOPs with your team's.",
+    answerJa: "はい。私は当拠点のロジスティクス担当です。このプロジェクトでは、入荷と出荷のSOPを、皆さんのチームとそろえることを担当します。",
+    keyPhrases: ["I'll focus on aligning", "with your team's"],
+    scene: "NRTチームとの共同プロジェクトの最初の会議で、自己紹介を求められた場面です。",
+    tip: "align A with B は「AをBにそろえる」。自分の担当範囲をひと言で言えると、会議がスムーズに進みます。",
+    followUps: ["Great. We're looking forward to working with you.（いいですね。一緒に働けるのを楽しみにしています）"]
+  },
+  {
+    id: "nrt-sop-difference",
+    title: "2拠点の手順の違いを説明する",
+    category: "NRTチームとの共同会議",
+    partner: "NRTチーム",
+    question: "How is your receiving process different from ours?",
+    questionJa: "そちらの入荷の手順は、私たちとどう違いますか？",
+    answer: "The main difference is the order. We inspect the boxes before we scan them, but your SOP scans first. I'd like to agree on one way.",
+    answerJa: "主な違いは順番です。私たちはスキャンする前に箱を検品しますが、そちらのSOPでは先にスキャンします。どちらか一つのやり方に決めたいです。",
+    keyPhrases: ["The main difference is", "I'd like to agree on one way"],
+    scene: "2つの拠点の手順（SOP）の違いを話し合う場面です。",
+    tip: "The main difference is 〜（主な違いは〜）で始めると、比較の話が分かりやすくなります。agree on は「〜で合意する」。",
+    followUps: ["Which way do you think works better?（どちらのやり方が良いと思いますか？）"]
+  },
+  {
+    id: "nrt-sop-proposal",
+    title: "どちらの手順に揃えるか意見を言う",
+    category: "NRTチームとの共同会議",
+    partner: "NRTチーム",
+    question: "Which way do you think works better?",
+    questionJa: "どちらのやり方が良いと思いますか？",
+    answer: "Inspecting first. We catch damage before anything enters the system, so we have fewer corrections. I can share our data.",
+    answerJa: "先に検品するほうです。システムに入る前に破損に気づけるので、修正が少なくて済みます。私たちのデータを共有できます。",
+    keyPhrases: ["We catch damage before anything enters the system", "I can share our data"],
+    scene: "どちらの手順に揃えるか、意見を求められた場面です。",
+    tip: "意見には理由とデータを添えると、別のチームにも納得してもらいやすくなります。",
+    followUps: ["That would help. Please send it before the next meeting.（助かります。次の会議の前に送ってください）"]
+  },
+  {
+    id: "nrt-shared-template",
+    title: "共通SOPの作り方を提案する",
+    category: "NRTチームとの共同会議",
+    partner: "NRTチーム",
+    question: "How should we write the shared SOP?",
+    questionJa: "共通のSOPは、どうやって書きましょうか？",
+    answer: "Let's use one template for both sites, with photos for each step. Site-specific details can go in a separate section.",
+    answerJa: "両拠点で一つのひな形を使い、各手順に写真を付けましょう。拠点ごとの違いは、別の項目にまとめればいいと思います。",
+    keyPhrases: ["one template for both sites", "Site-specific details can go in a separate section"],
+    scene: "2つの拠点で共通のSOPを作る方法を相談する場面です。",
+    tip: "template は「ひな形」、site-specific は「拠点ごとの」。共通部分と違う部分を分けるのが、まとめ方のコツです。",
+    followUps: ["Good idea. Who will write the first draft?（いい考えですね。最初の下書きは誰が書きますか？）"]
+  },
+  {
+    id: "nrt-draft-split",
+    title: "下書きの担当を分け合う",
+    category: "NRTチームとの共同会議",
+    partner: "NRTチームのリーダー",
+    question: "Who will write the first draft?",
+    questionJa: "最初の下書きは、誰が書きますか？",
+    answer: "I can take the receiving section. Could someone from your team take the shipping part? Then we can review each other's drafts.",
+    answerJa: "入荷の部分は私が担当できます。出荷の部分は、そちらのチームのどなたかにお願いできますか？そのあと、お互いの下書きを確認し合いましょう。",
+    keyPhrases: ["I can take the receiving section", "review each other's drafts"],
+    scene: "共通SOPの下書きの担当を決める場面です。",
+    tip: "I can take 〜 は「〜を引き受けます」。仕事を分け合って、お互いに確認する形を提案します。",
+    followUps: ["Sounds good. Let's aim to finish by the end of the month.（いいですね。月末までに終わらせましょう）"]
+  },
+  {
+    id: "nrt-metrics-compare",
+    title: "合同の週次メトリクスで数字を比べる",
+    category: "NRTチームとの共同会議",
+    partner: "NRTチーム（オンライン会議）",
+    question: "Let's compare this week's numbers. How did your site do?",
+    questionJa: "今週の数字を比べましょう。そちらの拠点はどうでしたか？",
+    answer: "Our inventory accuracy was 99.4 percent, slightly below yours. Dock-to-stock time was better, though, at under four hours.",
+    answerJa: "在庫精度は99.4%で、そちらより少し低かったです。ただ、入荷から棚入れまでの時間はそちらより良く、4時間未満でした。",
+    keyPhrases: ["slightly below yours", "was better, though"],
+    scene: "NRTチームと合同で、週次のメトリクスを比べる場面です。",
+    tip: "slightly below yours は「そちらより少し低い」。though を文の後ろに付けると「ただ、〜ですが」と補う言い方になります。",
+    followUps: ["What's your secret for dock-to-stock?（入荷から棚入れが早いコツは何ですか？）"]
+  },
+  {
+    id: "nrt-best-practice",
+    title: "うまくいっているやり方を共有する",
+    category: "NRTチームとの共同会議",
+    partner: "NRTチーム",
+    question: "What's your secret for dock-to-stock time?",
+    questionJa: "入荷から棚入れまでの時間が短いコツは何ですか？",
+    answer: "No secret, really. We pre-assign bin locations before the truck arrives, so we can put things away right after inspection.",
+    answerJa: "特別なことはしていません。トラックが着く前に置き場所を決めておくので、検品のすぐあとに棚に入れられるんです。",
+    keyPhrases: ["We pre-assign bin locations before the truck arrives", "right after inspection"],
+    scene: "自分の拠点がうまくいっている理由を、ほかのチームに聞かれた場面です。",
+    tip: "pre-assign は「前もって割り当てる」。No secret, really.（特に秘訣はないです）は、謙遜して話し始める自然な言い方です。",
+    followUps: ["That's smart. Could we try that here?（いいですね。こちらでも試せますか？）"]
+  },
+  {
+    id: "nrt-action-plan",
+    title: "合同の実行案を決める",
+    category: "NRTチームとの共同会議",
+    partner: "NRTチームのリーダー",
+    question: "So what actions should we take this week?",
+    questionJa: "では、今週はどんな行動を取りましょうか？",
+    answer: "I suggest two things. Your team tries pre-assigning bin locations, and we adopt your cycle count schedule. Let's compare results next week.",
+    answerJa: "2つ提案します。そちらのチームは置き場所の事前割り当てを試し、私たちはそちらの棚卸しのスケジュールを取り入れます。来週、結果を比べましょう。",
+    keyPhrases: ["I suggest two things", "Let's compare results next week"],
+    scene: "合同会議の最後に、今週の実行案を決める場面です。",
+    tip: "提案の数を最初に言う（I suggest two things）と、聞く側が整理しやすくなります。お互いに学び合う形にするのがポイントです。",
+    followUps: ["Agreed. I'll write it in the meeting notes.（賛成です。議事録に書いておきます）"]
+  },
+  {
+    id: "nrt-reschedule",
+    title: "会議の日程変更を頼まれた",
+    category: "NRTチームとの共同会議",
+    partner: "NRTチーム",
+    question: "Our big delivery is on Tuesday morning. Can we move next week's meeting?",
+    questionJa: "火曜日の午前中に大きな納品があります。来週の会議を移動できますか？",
+    answer: "Of course. How about Wednesday at 2 p.m. instead? I'll update the calendar invite if that works for everyone.",
+    answerJa: "もちろんです。代わりに水曜日の午後2時はどうですか？皆さんが大丈夫なら、カレンダーの招待を更新します。",
+    keyPhrases: ["How about Wednesday at 2 p.m. instead?", "update the calendar invite"],
+    scene: "NRTチームから、会議の日程変更を頼まれた場面です。",
+    tip: "How about 〜 instead? は「代わりに〜はどうですか？」。日程変更の提案で一番よく使う形です。",
+    followUps: ["Wednesday works for us. Thanks.（水曜日で大丈夫です。ありがとう）"]
+  },
+  {
+    id: "nrt-summary-email",
+    title: "会議後のまとめを送る",
+    category: "NRTチームとの共同会議",
+    partner: "NRTチームのリーダー",
+    question: "Can you send a summary after the meeting?",
+    questionJa: "会議のあと、まとめを送ってもらえますか？",
+    answer: "Sure. I'll email the decisions, action items, and owners by the end of today, and attach the latest SOP draft.",
+    answerJa: "はい。決まったこと、やること、担当者を今日中にメールで送り、最新のSOPの下書きも添付します。",
+    keyPhrases: ["the decisions, action items, and owners", "by the end of today"],
+    scene: "合同会議のあとに、まとめを送るよう頼まれた場面です。",
+    tip: "action items は「やること」、owners は「担当者」。この3点（決定事項・やること・担当者）がそろうと、良い議事録になります。",
+    followUps: ["Perfect. That keeps everyone on the same page.（完璧です。それで全員の認識がそろいます）"]
   }
 ];
