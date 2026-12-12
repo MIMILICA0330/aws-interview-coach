@@ -37,9 +37,9 @@ AUDIO_DIR = ROOT / "audio"
 LIST_FILE = ROOT / "audio-files.js"
 TRACK_FILE = ROOT / "audio-tracks.js"
 SAMPLE_RATE = 24000
-TRACK_VERSION = 4
+TRACK_VERSION = 4          # トラックの作り方を変えたら上げる（ファイル名が変わり、端末の古い音声が使われなくなります）
 KEEPALIVE_HZ = 30          # 無音を埋める重低音の高さ（人の耳ではほぼ聞こえない低さ）
-KEEPALIVE_AMPLITUDE = 80   # その大きさ（最大 32767 に対して 80 ＝ 約 -52dB）  # トラックの作り方を変えたら上げる（ファイル名が変わり、端末の古い音声が使われなくなります）
+KEEPALIVE_AMPLITUDE = 80   # その大きさ（最大 32767 に対して 80 ＝ 約 -52dB）
 # 連続ヒヤリング用トラックの並び方（数字は無音の秒数）。en＝英語のみ、ja＝日本語訳つき。
 TRACK_LAYOUTS = {
     "en": [("question", "q"), ("think", 3.0), ("answer", "a"), ("gap", 4.0)],
