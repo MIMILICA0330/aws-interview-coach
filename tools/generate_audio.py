@@ -16,6 +16,8 @@
   各カードが何秒目から始まるかを書き出します。iPhoneは自動で次の音を鳴らし始めるのを嫌うため、
   連続ヒヤリングではこの1本を流し続け、カードの切り替えは再生位置を動かすだけで行います。
 - APIキーは GEMINI_API_KEY 環境変数で渡します。クラウド環境でキーが通信時に自動で付く場合は不要です。
+- 連続ヒヤリング用の音声は TRACK_LAYOUTS の聞き方ごとに1本ずつ作ります（en＝英語のみ、ja＝英語のあとに日本語訳、
+  mix＝1文ごとに英語→日本語訳）。キーの名前は app.js の LISTEN_MODES と同じにしてください。
 - 変換には ffmpeg が必要です。
 """
 import argparse
@@ -44,6 +46,8 @@ KEEPALIVE_AMPLITUDE = 80   # その大きさ（最大 32767 に対して 80 ＝ 
 TRACK_LAYOUTS = {
     "en": [("question", "q"), ("think", 3.0), ("answer", "a"), ("gap", 4.0)],
     "ja": [("question", "q"), ("think", 3.0), ("answer", "a"), ("gap", 1.0), ("questionJa", "qja"), ("gap", 1.0), ("answerJa", "aja"), ("gap", 4.0)],
+    # mix＝1文ごとに「英語 → 日本語訳」を交互に流す
+    "mix": [("question", "q"), ("gap", 0.8), ("questionJa", "qja"), ("think", 3.0), ("answer", "a"), ("gap", 0.8), ("answerJa", "aja"), ("gap", 4.0)],
 }
 API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 DEFAULT_MODEL = "gemini-3.8-flash-tts"
@@ -251,7 +255,7 @@ def main():
 
     # 連続ヒヤリング用の1本の音声を作り直し、使われなくなった古い音声を消して、アプリ用の一覧を書き出します。
     # 開いたままの画面が前日の音声を探しても失敗しないよう、ひとつ前の版の音声は1回分残しておきます。
-    previous = set(re.findall(r"track-(?:en|ja)-[0-9a-f]{8}\.mp3", TRACK_FILE.read_text(encoding="utf-8"))) if TRACK_FILE.exists() else set()
+    previous = set(re.findall(r"track-[a-z]+-[0-9a-f]{8}\.mp3", TRACK_FILE.read_text(encoding="utf-8"))) if TRACK_FILE.exists() else set()
     tracks = build_tracks(cards, files) | previous
     for path in AUDIO_DIR.glob("*.mp3"):
         if path.name not in files and path.name not in tracks and not path.name.startswith("silence-"):

@@ -17,7 +17,7 @@
 | `content.js` | **会話カードのデータ**（`window.CATEGORIES` と `window.DEFAULT_CARDS`） |
 | `styles.css` / `fixes.css` | 見た目 |
 | `sw.js` | オフライン用（サービスワーカー）。毎回サーバーに最新かを確かめてから使います |
-| `audio/` | 録音（MP3）。`{カードid}-{q,a,qja,aja}-{文章のハッシュ}.mp3`、連続ヒヤリング用の `track-en-*.mp3` / `track-ja-*.mp3`、無音の `silence-*.mp3` |
+| `audio/` | 録音（MP3）。`{カードid}-{q,a,qja,aja}-{文章のハッシュ}.mp3`、連続ヒヤリング用の `track-{en,ja,mix}-*.mp3`、無音の `silence-*.mp3` |
 | `audio-files.js` | 用意できている録音の一覧（**自動生成。手で編集しない**） |
 | `audio-tracks.js` | 連続ヒヤリング用の音声と、各カードの開始・終了の秒数（**自動生成。手で編集しない**） |
 | `tools/generate_audio.py` | Gemini で録音を作り、上の2つの一覧と連続ヒヤリング用の音声を作り直すスクリプト |
@@ -94,7 +94,9 @@ python3 tools/generate_audio.py             # 足りない録音を作る
 - **英語を先に**、日本語訳を後に作る
 - 最後に自動で次を行う：
   - `audio-files.js` を書き出す
-  - 連続ヒヤリング用の音声（`track-en` / `track-ja`）を作り直し、`audio-tracks.js` を書き出す
+  - 連続ヒヤリング用の音声を、聞き方ごとに1本ずつ作り直し、`audio-tracks.js` を書き出す
+    - `en`：英語のみ／`ja`：英語のあとに日本語訳をまとめて／`mix`：1文ごとに英語→日本語訳を交互に
+    - 聞き方の並びは `tools/generate_audio.py` の `TRACK_LAYOUTS`、画面の選択肢は `app.js` の `LISTEN_MODES`（キーの名前をそろえる）
   - 使われなくなった古い録音を消す（連続ヒヤリング用の音声は、ひとつ前の版を1回分残す）
 - 文章を直したカードは、ファイル名のハッシュが変わるので、自動でその分だけ作り直される
 

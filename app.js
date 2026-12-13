@@ -6,7 +6,13 @@
   const SPEECH_KEY = "aws-interview-coach-speech-settings";
   const FONT_SIZE_KEY = "aws-interview-coach-font-size";
   const RELOAD_NOTICE_KEY = "dc-english-reloaded-for-new-audio";
-  const APP_VERSION = "2026-12-12"; // 設定画面に表示する版。更新のたびに変えます
+  const APP_VERSION = "2026-12-13";
+  // 連続ヒヤリングの聞き方。キーは tools/generate_audio.py の TRACK_LAYOUTS と同じ名前です。
+  const LISTEN_MODES = {
+    en: { label: "英語のみ", order: "相手の英語 → 考える時間（3秒）→ 返答の英語 → 次のカードまで4秒" },
+    ja: { label: "英語のあとに日本語訳", order: "相手の英語 → 考える時間（3秒）→ 返答の英語 → 相手の日本語訳 → 返答の日本語訳" },
+    mix: { label: "1文ごとに英語→日本語訳", order: "相手の英語 → 相手の日本語訳 → 考える時間（3秒）→ 返答の英語 → 返答の日本語訳" }
+  }; // 設定画面に表示する版。更新のたびに変えます
   const LOADED_AT = Date.now();
   const LISTEN_KEY = "dc-english-listen-position"; // 連続ヒヤリングの続きの場所（この端末に保存）
   const MARKS_KEY = "dc-english-card-marks"; // ★お気に入り・✓覚えた の記録（この端末に保存）
@@ -106,9 +112,9 @@
     try {
       const saved = JSON.parse(localStorage.getItem(SPEECH_KEY) || "{}");
       const rate = Number(saved.rate);
-      return { voiceName: typeof saved.voiceName === "string" ? saved.voiceName : "", japaneseVoiceName: typeof saved.japaneseVoiceName === "string" ? saved.japaneseVoiceName : "", rate: rate >= 0.65 && rate <= 1.3 ? rate : 0.78, autoPlay: saved.autoPlay === true, listenJapanese: saved.listenJapanese === true, listenLoop: saved.listenLoop !== false };
+      return { voiceName: typeof saved.voiceName === "string" ? saved.voiceName : "", japaneseVoiceName: typeof saved.japaneseVoiceName === "string" ? saved.japaneseVoiceName : "", rate: rate >= 0.65 && rate <= 1.3 ? rate : 0.78, autoPlay: saved.autoPlay === true, listenMode: LISTEN_MODES[saved.listenMode] ? saved.listenMode : saved.listenJapanese === true ? "ja" : "en", listenLoop: saved.listenLoop !== false };
     } catch (_) {
-      return { voiceName: "", japaneseVoiceName: "", rate: 0.78, autoPlay: false, listenJapanese: false, listenLoop: true };
+      return { voiceName: "", japaneseVoiceName: "", rate: 0.78, autoPlay: false, listenMode: "en", listenLoop: true };
     }
   }
 
@@ -204,7 +210,12 @@
       japaneseSelect.value = speechSettings.japaneseVoiceName;
     }
     ["speech-rate", "listen-rate"].forEach((id) => { const select = document.getElementById(id); if (select) select.value = nearestSpeedValue(speechSettings.rate); });
-    [["listen-japanese", "listenJapanese"], ["listen-loop", "listenLoop"]].forEach(([id, key]) => { const box = document.getElementById(id); if (box) box.checked = speechSettings[key]; });
+    const loopBox = document.getElementById("listen-loop");
+    if (loopBox) loopBox.checked = speechSettings.listenLoop;
+    const modeSelect = document.getElementById("listen-mode");
+    if (modeSelect) modeSelect.value = speechSettings.listenMode;
+    const orderNote = document.getElementById("listen-order");
+    if (orderNote) orderNote.textContent = `流れる順番：${LISTEN_MODES[speechSettings.listenMode].order}`;
     const autoPlayToggle = document.getElementById("auto-play");
     if (autoPlayToggle) autoPlayToggle.checked = speechSettings.autoPlay;
     const chosenEnglish = chooseEnglishVoice(englishVoices);
@@ -713,7 +724,7 @@
   trackPlayer.preload = "auto";
   trackPlayer.preservesPitch = true;
   trackPlayer.webkitPreservesPitch = true;
-  const listenTrack = () => window.AUDIO_TRACKS?.[speechSettings.listenJapanese ? "ja" : "en"] || null;
+  const listenTrack = () => window.AUDIO_TRACKS?.[speechSettings.listenMode] || null;
   const segmentOf = (card) => listenTrack()?.cards.find((segment) => segment.id === card?.id) || null;
 
   function seekTrack(seconds) {
@@ -839,13 +850,13 @@
 
   // ── 録音がないカード（自分で追加したカードなど）だけの並びは、端末の読み上げで流します ──
   function listenSteps(card) {
-    const steps = [{ part: "question", language: "english", text: card.question }];
-    if (card.answer) steps.push({ part: "think", wait: 3 }, { part: "answer", language: "english", text: card.answer });
-    if (speechSettings.listenJapanese) {
-      if (card.questionJa) steps.push({ part: "questionJa", language: "japanese", text: card.questionJa });
-      if (card.answerJa) steps.push({ part: "answerJa", language: "japanese", text: card.answerJa });
-    }
-    return steps;
+    const mode = speechSettings.listenMode;
+    const questionJa = card.questionJa && mode !== "en" ? [{ part: "questionJa", language: "japanese", text: card.questionJa }] : [];
+    const answerJa = card.answerJa && mode !== "en" ? [{ part: "answerJa", language: "japanese", text: card.answerJa }] : [];
+    const answer = card.answer ? [{ part: "think", wait: 3 }, { part: "answer", language: "english", text: card.answer }] : [];
+    const question = [{ part: "question", language: "english", text: card.question }];
+    if (mode === "mix") return [...question, ...questionJa, ...(card.answer ? [answer[0], answer[1], ...answerJa] : [])];
+    return [...question, ...answer, ...questionJa, ...answerJa];
   }
 
   async function runSpeechListen(run) {
@@ -1050,9 +1061,9 @@
       saveSpeechSettings();
     });
     document.getElementById("listen-loop").addEventListener("change", (event) => { speechSettings.listenLoop = event.target.checked; saveSpeechSettings(); });
-    // 日本語訳あり／なしは別の1本なので、切り替えたら今のカードから聞き直します。
-    document.getElementById("listen-japanese").addEventListener("change", (event) => {
-      speechSettings.listenJapanese = event.target.checked;
+    // 聞き方（英語のみ／日本語訳をあとに／交互）ごとに別の1本なので、切り替えたら今のカードから聞き直します。
+    document.getElementById("listen-mode").addEventListener("change", (event) => {
+      speechSettings.listenMode = LISTEN_MODES[event.target.value] ? event.target.value : "en";
       saveSpeechSettings();
       if (currentScreen === "listen-screen" && listen.cards.length) {
         const current = listen.cards[listen.index];
@@ -1271,7 +1282,7 @@
       window.setTimeout(() => showToast("音声が新しくなっていたので読み込み直しました。「続きから聞く」で再生してください"), 600);
     }
   } catch (_) { /* 表示できなくても問題ありません */ }
-  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js?v=dc8").catch(() => {});
+  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js?v=dc9").catch(() => {});
   if ("speechSynthesis" in window) { window.speechSynthesis.addEventListener("voiceschanged", refreshVoiceOptions); refreshVoiceOptions(); }
   renderCategoryControls();
   renderStats();
