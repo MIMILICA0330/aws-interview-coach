@@ -95,7 +95,7 @@ python3 tools/generate_audio.py             # 足りない録音を作る
 - 最後に自動で次を行う：
   - `audio-files.js` を書き出す
   - 連続ヒヤリング用の音声を、聞き方ごとに1本ずつ作り直し、`audio-tracks.js` を書き出す
-    - `en`：英語のみ／`ja`：英語のあとに日本語訳をまとめて／`mix`：1文ごとに英語→日本語訳を交互に
+    - `en`：英語のみ／`ja`：英語のあとに日本語訳をまとめて／`mix`：1文ごとに英語→日本語訳を交互に／`reverse`：1文ごとに日本語訳→英語を交互に（返答の英語の前に3秒考える）
     - 聞き方の並びは `tools/generate_audio.py` の `TRACK_LAYOUTS`、画面の選択肢は `app.js` の `LISTEN_MODES`（キーの名前をそろえる）
   - 使われなくなった古い録音を消す（連続ヒヤリング用の音声は、ひとつ前の版を1回分残す）
 - 文章を直したカードは、ファイル名のハッシュが変わるので、自動でその分だけ作り直される
@@ -127,6 +127,7 @@ python3 tools/check_audio.py
 確認：
 ```bash
 node --check app.js && node --check sw.js
+node tools/check_listening.js  # 各モードの連続音声と読み上げの順番を確認
 ```
 
 ---
