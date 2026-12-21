@@ -6,11 +6,12 @@
   const SPEECH_KEY = "aws-interview-coach-speech-settings";
   const FONT_SIZE_KEY = "aws-interview-coach-font-size";
   const RELOAD_NOTICE_KEY = "dc-english-reloaded-for-new-audio";
-  const APP_VERSION = "2026-12-13";
+  const APP_VERSION = "2026-12-20";
   // 連続ヒヤリングの聞き方。キーは tools/generate_audio.py の TRACK_LAYOUTS と同じ名前です。
   const LISTEN_MODES = {
     en: { label: "英語のみ", order: "相手の英語 → 考える時間（3秒）→ 返答の英語 → 次のカードまで4秒" },
     ja: { label: "英語のあとに日本語訳", order: "相手の英語 → 考える時間（3秒）→ 返答の英語 → 相手の日本語訳 → 返答の日本語訳" },
+    reverse: { label: "1文ごとに日本語訳→英語", order: "相手の日本語訳 → 相手の英語 → 返答の日本語訳 → 考える時間（3秒）→ 返答の英語" },
     mix: { label: "1文ごとに英語→日本語訳", order: "相手の英語 → 相手の日本語訳 → 考える時間（3秒）→ 返答の英語 → 返答の日本語訳" }
   }; // 設定画面に表示する版。更新のたびに変えます
   const LOADED_AT = Date.now();
@@ -855,6 +856,7 @@
     const answerJa = card.answerJa && mode !== "en" ? [{ part: "answerJa", language: "japanese", text: card.answerJa }] : [];
     const answer = card.answer ? [{ part: "think", wait: 3 }, { part: "answer", language: "english", text: card.answer }] : [];
     const question = [{ part: "question", language: "english", text: card.question }];
+    if (mode === "reverse") return [...questionJa, ...question, ...(card.answer ? [...answerJa, ...answer] : [])];
     if (mode === "mix") return [...question, ...questionJa, ...(card.answer ? [answer[0], answer[1], ...answerJa] : [])];
     return [...question, ...answer, ...questionJa, ...answerJa];
   }
@@ -1282,7 +1284,7 @@
       window.setTimeout(() => showToast("音声が新しくなっていたので読み込み直しました。「続きから聞く」で再生してください"), 600);
     }
   } catch (_) { /* 表示できなくても問題ありません */ }
-  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js?v=dc9").catch(() => {});
+  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js?v=dc13").catch(() => {});
   if ("speechSynthesis" in window) { window.speechSynthesis.addEventListener("voiceschanged", refreshVoiceOptions); refreshVoiceOptions(); }
   renderCategoryControls();
   renderStats();

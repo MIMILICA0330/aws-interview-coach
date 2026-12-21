@@ -17,7 +17,7 @@
   連続ヒヤリングではこの1本を流し続け、カードの切り替えは再生位置を動かすだけで行います。
 - APIキーは GEMINI_API_KEY 環境変数で渡します。クラウド環境でキーが通信時に自動で付く場合は不要です。
 - 連続ヒヤリング用の音声は TRACK_LAYOUTS の聞き方ごとに1本ずつ作ります（en＝英語のみ、ja＝英語のあとに日本語訳、
-  mix＝1文ごとに英語→日本語訳）。キーの名前は app.js の LISTEN_MODES と同じにしてください。
+  mix＝1文ごとに英語→日本語訳、reverse＝1文ごとに日本語訳→英語）。キーの名前は app.js の LISTEN_MODES と同じにしてください。
 - 変換には ffmpeg が必要です。
 """
 import argparse
@@ -39,13 +39,15 @@ AUDIO_DIR = ROOT / "audio"
 LIST_FILE = ROOT / "audio-files.js"
 TRACK_FILE = ROOT / "audio-tracks.js"
 SAMPLE_RATE = 24000
-TRACK_VERSION = 4          # トラックの作り方を変えたら上げる（ファイル名が変わり、端末の古い音声が使われなくなります）
+TRACK_VERSION = 5          # トラックの作り方を変えたら上げる（ファイル名が変わり、端末の古い音声が使われなくなります）
 KEEPALIVE_HZ = 30          # 無音を埋める重低音の高さ（人の耳ではほぼ聞こえない低さ）
 KEEPALIVE_AMPLITUDE = 80   # その大きさ（最大 32767 に対して 80 ＝ 約 -52dB）
 # 連続ヒヤリング用トラックの並び方（数字は無音の秒数）。en＝英語のみ、ja＝日本語訳つき。
 TRACK_LAYOUTS = {
     "en": [("question", "q"), ("think", 3.0), ("answer", "a"), ("gap", 4.0)],
     "ja": [("question", "q"), ("think", 3.0), ("answer", "a"), ("gap", 1.0), ("questionJa", "qja"), ("gap", 1.0), ("answerJa", "aja"), ("gap", 4.0)],
+    # reverse＝日本語訳を聞いてから英語を確認する（返答の英語の前に考える時間）
+    "reverse": [("questionJa", "qja"), ("gap", 0.8), ("question", "q"), ("gap", 1.0), ("answerJa", "aja"), ("think", 3.0), ("answer", "a"), ("gap", 4.0)],
     # mix＝1文ごとに「英語 → 日本語訳」を交互に流す
     "mix": [("question", "q"), ("gap", 0.8), ("questionJa", "qja"), ("think", 3.0), ("answer", "a"), ("gap", 0.8), ("answerJa", "aja"), ("gap", 4.0)],
 }
