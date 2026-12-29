@@ -110,7 +110,21 @@ python3 tools/check_audio.py
 ```
 「問題はありません。」と出ればOK（全件を調べるので数分かかる）。
 
-### 3-5. 注意
+### 3-5. 既存の録音に雑音が残る場合
+
+末尾の判定は、MP3の末尾からではなく先頭から20msずつ区切ります。端数による判定のずれを避け、短い無音の後の大きな雑音を検出します。小さな息や語尾を切らない条件は `tools/test_tail_noise.py` で確認できます。
+
+```bash
+python3 tools/test_tail_noise.py
+python3 tools/repair_audio.py          # 検出のみ
+python3 tools/repair_audio.py --apply  # 既存の録音を修復
+python3 tools/generate_audio.py --tracks-only
+python3 tools/check_audio.py
+```
+
+音声を修復したら `AUDIO_CACHE` と `TRACK_VERSION` も更新してください。
+
+### 3-6. 注意
 - **`generate_audio.py` を同時に2つ動かさない**。先に終わったほうが、もう一方の作った録音を「不要」と判断して消してしまう。
 - 連続ヒヤリング用の音声の作り方を変えたら、`TRACK_VERSION` を1つ上げる。
 - 作成済みの録音を作り直した（中身を差し替えた）ときは、`app.js` の `AUDIO_CACHE` の番号を1つ上げる（端末に保存された古い音声を捨てさせるため）。

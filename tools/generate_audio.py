@@ -39,7 +39,7 @@ AUDIO_DIR = ROOT / "audio"
 LIST_FILE = ROOT / "audio-files.js"
 TRACK_FILE = ROOT / "audio-tracks.js"
 SAMPLE_RATE = 24000
-TRACK_VERSION = 5          # トラックの作り方を変えたら上げる（ファイル名が変わり、端末の古い音声が使われなくなります）
+TRACK_VERSION = 6          # トラックの作り方を変えたら上げる（ファイル名が変わり、端末の古い音声が使われなくなります）
 KEEPALIVE_HZ = 30          # 無音を埋める重低音の高さ（人の耳ではほぼ聞こえない低さ）
 KEEPALIVE_AMPLITUDE = 80   # その大きさ（最大 32767 に対して 80 ＝ 約 -52dB）
 # 連続ヒヤリング用トラックの並び方（数字は無音の秒数）。en＝英語のみ、ja＝日本語訳つき。
@@ -114,7 +114,7 @@ def trim_tail_noise(pcm: bytes) -> bytes:
     """Gemini の音声の最後に付く、約0.2秒の「ザッ」という雑音を取り除きます。
 
     話し終わり → 短い無音 → 大きくてザラザラした短い音（雑音）、という形のときだけ切り取ります。
-    言葉の最後を誤って切らないよう、音が大きく（平均の強さ 6000 以上）、雑音らしい（音の向きが細かく変わる）
+    言葉の最後を誤って切らないよう、音が大きく（平均の強さ 6000 以上、ピークの窓は10000以上）、雑音らしい（音の向きが細かく変わる）
     0.35 秒以内の部分に限ります。
     """
     samples = array.array("h")
@@ -129,25 +129,34 @@ def trim_tail_noise(pcm: bytes) -> bytes:
         crossings = sum(1 for index in range(1, len(chunk)) if (chunk[index - 1] < 0) != (chunk[index] < 0)) / len(chunk)
         return rms, crossings
 
-    end = len(samples)
-    while end > frame and stats(end - frame)[0] < 30:  # 最後の無音（付け足した分）は飛ばす
-        end -= frame
-    position, quiet = end, 0
-    while position > frame and end - position < int(0.6 * SAMPLE_RATE):
-        position -= frame
-        quiet = quiet + 1 if stats(position)[0] < 300 else 0
-        if quiet >= 3:
-            break
-    if quiet < 3:
+    # ファイル末尾から逆算すると MP3 の端数で20msの窓がずれ、短い無音を
+    # 雑音と同じ窓に数えてしまいます。先頭から揃えた窓で最後の音を探します。
+    last = (len(samples) + frame - 1) // frame
+    frames = [(index, *stats(index * frame)) for index in range(max(0, last - 50), last)]
+    audible = [index for index, rms, _ in frames if rms >= 300]
+    if not audible:
         return pcm
-    cut = position + quiet * frame
-    burst = [stats(index) for index in range(cut, end - frame + 1, frame)]
-    loud = [rms for rms, _ in burst if rms >= 300]
-    if not burst or (end - cut) > int(0.35 * SAMPLE_RATE) or not loud:
-        return pcm
-    if sum(loud) / len(loud) < 6000 or sum(cross for _, cross in burst) / len(burst) < 0.2:
-        return pcm
-    return samples[:cut].tobytes() + b"\x00\x00" * (len(samples) - cut)
+    end_frame = audible[-1] + 1
+    for index, rms, _ in frames:
+        if index >= end_frame:
+            continue
+        if end_frame - index > 19:  # 雑音は最大0.35秒（直前の無音窓も含む）
+            continue
+        if rms >= 600:
+            continue
+        cut = (index + 1) * frame
+        burst = [(level, crossing) for i, level, crossing in frames if index < i < end_frame]
+        loud = [level for level, _ in burst if level >= 300]
+        if not loud:
+            return pcm
+        # 20msだけの無音も拾う代わりに、大きなピークも要求します。
+        # 語尾の s / sh や、小さい息の音まで切らないための条件です。
+        if ((end_frame * frame - cut) <= int(0.35 * SAMPLE_RATE)
+                and sum(loud) / len(loud) >= 6000
+                and max(loud) >= 10000
+                and sum(cross for _, cross in burst) / len(burst) >= 0.2):
+            return samples[:cut].tobytes() + b"\x00\x00" * (len(samples) - cut)
+    return pcm
 
 
 def pcm_to_mp3(pcm: bytes, path: Path):

@@ -23,7 +23,11 @@ from generate_audio import AUDIO_DIR, LIST_FILE, ROOT, SAMPLE_RATE, TRACK_FILE, 
 problems = []
 
 clips = [path for path in sorted(AUDIO_DIR.glob("*.mp3")) if not path.name.startswith(("track-", "silence-"))]
-noisy = [path.name for path in clips if trim_tail_noise(decode(path)) != decode(path)]
+noisy = []
+for path in clips:
+    pcm = decode(path)
+    if trim_tail_noise(pcm) != pcm:
+        noisy.append(path.name)
 print(f"録音 {len(clips)} 件のうち、最後に雑音が残っているもの: {len(noisy)} 件")
 problems += [f"雑音が残っています: {name}" for name in noisy]
 
