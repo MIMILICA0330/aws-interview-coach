@@ -6,7 +6,7 @@
   const SPEECH_KEY = "aws-interview-coach-speech-settings";
   const FONT_SIZE_KEY = "aws-interview-coach-font-size";
   const RELOAD_NOTICE_KEY = "dc-english-reloaded-for-new-audio";
-  const APP_VERSION = "2026-12-20";
+  const APP_VERSION = "2026-12-29";
   // 連続ヒヤリングの聞き方。キーは tools/generate_audio.py の TRACK_LAYOUTS と同じ名前です。
   const LISTEN_MODES = {
     en: { label: "英語のみ", order: "相手の英語 → 考える時間（3秒）→ 返答の英語 → 次のカードまで4秒" },
@@ -455,7 +455,7 @@
   // tools/generate_audio.py で作った音声があるカードは、それを再生します。
   // （出だしが欠けず、連続ヒヤリングでは画面を消しても続けて聞けます）
   // 音声がないカード（自分で追加したカードなど）は、端末の読み上げ音声で再生します。
-  const AUDIO_CACHE = "dc-english-audio-v2"; // 音声を作り直したら番号を上げる（端末の古い音声を捨てます）
+  const AUDIO_CACHE = "dc-english-audio-v3"; // 音声を作り直したら番号を上げる（端末の古い音声を捨てます）
   if ("caches" in window) caches.keys().then((keys) => keys.filter((key) => key.startsWith("dc-english-audio-") && key !== AUDIO_CACHE).forEach((key) => caches.delete(key))).catch(() => {});
   const AUDIO_FIELDS = { q: "question", a: "answer", qja: "questionJa", aja: "answerJa" };
   const SILENCE_SECONDS = [1, 2, 3, 5, 8];
@@ -1284,7 +1284,7 @@
       window.setTimeout(() => showToast("音声が新しくなっていたので読み込み直しました。「続きから聞く」で再生してください"), 600);
     }
   } catch (_) { /* 表示できなくても問題ありません */ }
-  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js?v=dc13").catch(() => {});
+  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js?v=dc14").catch(() => {});
   if ("speechSynthesis" in window) { window.speechSynthesis.addEventListener("voiceschanged", refreshVoiceOptions); refreshVoiceOptions(); }
   renderCategoryControls();
   renderStats();
